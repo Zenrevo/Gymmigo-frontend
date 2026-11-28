@@ -15,7 +15,7 @@ import { homeFaqs } from './publicSiteContent';
 
 const STEPS = [
   { title: 'Find a gym', body: 'Compare passes, facilities and how busy it is right now, for gyms around you.' },
-  { title: 'Check in with QR', body: 'Scan at the front desk. Visits, streaks and club progress update on their own.' },
+  { title: 'Check in with QR', body: 'Scan at the front desk. Visits and streaks update on their own.' },
   { title: 'Train with a plan you approved', body: 'Migo drafts it, you review it, and only then does it land in your calendar.' },
   { title: 'Run with friends', body: 'Record runs with GPS and see your friends on the same live map.' },
 ];
@@ -245,10 +245,10 @@ function SmallThings() {
       alt: 'Run summary with average heart rate 158 bpm and time in zones',
     },
     {
-      title: 'Clubs that reward showing up',
-      body: 'Check-ins move you up your gym’s club ladder, with perks your gym sets, like renewal discounts.',
-      shot: 'clubs',
-      alt: 'Rhythm Club tier with streak, progress and reward wallet',
+      title: 'One FitCard for every gym',
+      body: 'A QR identity for check-ins at any partner gym, with your visits and streak, plus an invite link that gets friends a free trial.',
+      shot: 'fitcard',
+      alt: 'FitCard with QR code, Fitness ID and visit streak',
     },
   ];
   return (
@@ -313,7 +313,7 @@ function Owners({ actions }: { actions: PublicActions }) {
           <p className="mt-5 text-[17px] leading-7 text-ink-muted">
             Approve memberships, check members in, raise invoices and see today’s occupancy, for one gym or several. Bring your members over from Excel on day one.
           </p>
-          <Points items={['Members, plans and renewals in one list', 'A club ladder that turns check-ins into referrals', 'Revenue, expenses and products per gym']} />
+          <Points items={['Members, plans and renewals in one list', 'GST invoices, dues and automatic reminders', 'Revenue, expenses and products per gym']} />
           <div className="mt-9 flex flex-wrap gap-3">
             <button type="button" onClick={() => actions.openLead('owner', 'landing owners')} className="inline-flex h-12 items-center rounded-full bg-cta px-6 text-[15px] font-semibold text-white transition-colors hover:bg-cta-pressed">
               List your gym
@@ -328,7 +328,6 @@ function Owners({ actions }: { actions: PublicActions }) {
             [
               ['owner-members', 'Members list with active and pending memberships', 'mt-16'],
               ['owner-home', 'Owner home with members, revenue and occupancy per gym', ''],
-              ['owner-clubs', 'Published club ladder with eight tiers', 'mt-24'],
             ] as Array<[ShotName, string, string]>
           ).map(([name, alt, offset], i) => (
             <Reveal key={name} delay={i * 0.08} y={30} className={cn('w-[32%] max-w-[190px]', offset)}>

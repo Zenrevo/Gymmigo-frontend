@@ -60,7 +60,7 @@ const glowCss = {
   green: 'radial-gradient(85% 75% at 92% 2%, rgba(34,197,94,0.26) 0%, rgba(34,197,94,0.08) 45%, rgba(34,197,94,0) 100%)',
 };
 
-/** Always-dark hero card with the ember glow (today's move, FitCard, clubs). Forces dark tokens inside. */
+/** Always-dark hero card with the ember glow (today's move, FitCard). Forces dark tokens inside. */
 export function SignatureCard({ glow = 'ember', padding = 'lg', className, style, children, ...rest }: SignatureProps) {
   return (
     <div

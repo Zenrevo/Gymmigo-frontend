@@ -56,7 +56,7 @@ export default function AiAgents() {
     <>
       <PageTitle
         title="AI agents"
-        subtitle="Quality, cost and safety of every AI feature. Migo, Club designer and Program planner run as governed ADK workflows; every other AI call goes through the governed gateway."
+        subtitle="Quality, cost and safety of every AI feature. Migo and the Program planner run as governed ADK workflows; every other AI call goes through the governed gateway."
         actions={can('settings.view') ? <Button size="sm" variant="secondary" icon={Settings2} label="AI settings" to="/admin/settings#ai" /> : undefined}
       />
       <Toolbar>

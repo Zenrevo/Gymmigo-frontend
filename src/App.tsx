@@ -20,7 +20,6 @@ import MembersPage from './pages/Public/MembersPage';
 import GymOwnersPage from './pages/Public/GymOwnersPage';
 import TrainersPage from './pages/Public/TrainersPage';
 import PricingPage from './pages/Public/PricingPage';
-import { ClubsFairPlayPage, ClubsGcpiPage, ClubsGlossaryPage, ClubsLevelsPage, ClubsOverviewPage, ClubsPassportPage, ClubsPointsPage, ClubsRewardsPage } from './pages/Public/clubs/ClubsPages';
 import { activityRoutes } from './routes/activityRoutes';
 import { migoRoutes } from './routes/migoRoutes';
 import { runTogetherRoutes } from './routes/runTogetherRoutes';
@@ -45,8 +44,6 @@ const Profile = lazy(() => import('./pages/Profile/Profile'));
 const WalletTransactionsPage = lazy(() => import('./pages/Profile/WalletTransactionsPage'));
 const WatchGuidePage = lazy(() => import('./pages/Devices/WatchGuidePage'));
 const MyMembershipsPage = lazy(() => import('./pages/Memberships/MyMembershipsPage'));
-const GymmigoClubsPage = lazy(() => import('./pages/Clubs/GymmigoClubsPage'));
-const ClubsV2Page = lazy(() => import('./pages/Clubs/ClubsV2Page'));
 const AddGymPage = lazy(() => import('./pages/Dashboard/AddGymPage'));
 const GymManageDashboard = lazy(() => import('./pages/Dashboard/GymManageDashboard'));
 const OverviewTab = lazy(() => import('./pages/Dashboard/gym-tabs/OverviewTab'));
@@ -68,7 +65,6 @@ const AnalyticsTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/Analyti
 const MemberAnalyticsPage = lazy(() => import('./pages/Dashboard/gym-tabs/suite/MemberAnalyticsPage'));
 const TeamTab = lazy(() => import('./pages/Dashboard/gym-tabs/TeamTab'));
 const ReferralLeadsTab = lazy(() => import('./pages/Dashboard/gym-tabs/ReferralLeadsTab'));
-const ClubsTab = lazy(() => import('./pages/Dashboard/gym-tabs/ClubsTab'));
 
 const KitGallery = import.meta.env.DEV ? lazy(() => import('./pages/Dev/KitGallery')) : null;
 
@@ -118,14 +114,7 @@ const AppRoutes = () => (
     <Route path="/gym-owners" element={<GymOwnersPage />} />
     <Route path="/trainers" element={<TrainersPage />} />
     <Route path="/pricing" element={<PricingPage />} />
-    <Route path="/clubs" element={<ClubsOverviewPage />} />
-    <Route path="/clubs/levels" element={<ClubsLevelsPage />} />
-    <Route path="/clubs/points" element={<ClubsPointsPage />} />
-    <Route path="/clubs/performance-index" element={<ClubsGcpiPage />} />
-    <Route path="/clubs/fair-play" element={<ClubsFairPlayPage />} />
-    <Route path="/clubs/rewards-and-coins" element={<ClubsRewardsPage />} />
-    <Route path="/clubs/migo-passport" element={<ClubsPassportPage />} />
-    <Route path="/clubs/glossary" element={<ClubsGlossaryPage />} />
+    <Route path="/clubs/*" element={<Navigate to="/" replace />} />
     <Route path="/fitcard/:inviteCode" element={<PublicFitCard />} />
     <Route path="/fitness-card/:cardCode" element={<PublicFitCard />} />
 
@@ -147,10 +136,9 @@ const AppRoutes = () => (
       <Route path="devices" element={<WatchGuidePage />} />
       <Route path="memberships" element={<MyMembershipsPage />} />
       <Route path="wallet-transactions" element={<WalletTransactionsPage />} />
-      <Route path="clubs" element={<ClubsV2Page />} />
+      <Route path="clubs/*" element={<Navigate to="/app" replace />} />
       <Route path="notifications" element={<NotificationsPage />} />
-      <Route path="clubs/badges" element={<GymmigoClubsPage />} />
-      <Route path="rank-run" element={<Navigate to="/app/clubs" replace />} />
+      <Route path="rank-run" element={<Navigate to="/app/run-together" replace />} />
       {migoRoutes}
       {activityRoutes}
       {runTogetherRoutes}
@@ -159,7 +147,7 @@ const AppRoutes = () => (
       <Route path="gym-owner/gyms/:gymId" element={<GymProvider><GymManageDashboard /></GymProvider>}>
         <Route index element={<OverviewTab />} />
         <Route path="members" element={<MembersTab />} />
-        <Route path="clubs" element={<ClubsTab />} />
+        <Route path="clubs" element={<Navigate to=".." relative="path" replace />} />
         <Route path="plans" element={<PlansTab />} />
         <Route path="equipment" element={<EquipmentTab />} />
         <Route path="schedule" element={<ScheduleTab />} />

@@ -22,7 +22,6 @@ import {
   Sparkles,
   Star,
   Trash2,
-  Trophy,
   UserCog,
   UserPlus,
   Users,
@@ -405,7 +404,6 @@ export default function Profile() {
               <Group label="Fitness tools">
                 <ListItem icon={QrCode} title="Fitness QR & share" subtitle="Show your FitCard QR" onClick={() => setQrOpen(true)} />
                 <ListItem icon={Camera} title="Social card" subtitle="Your public FitCard and posts" to="?social=true&socialTab=profile" />
-                <ListItem icon={Trophy} title="Clubs & badges" to="/app/clubs" />
               </Group>
               <Group label="Membership & wallet">
                 <ListItem icon={CreditCard} title="My memberships" to="/app/memberships" />

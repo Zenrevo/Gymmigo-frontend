@@ -3,7 +3,7 @@ import { RefreshCw, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { AppBar, Button, Card, EmptyState, ErrorState, IconButton, Skeleton, StatTile, Text, cn } from '../../components/kit';
 import { getApiErrorMessage } from '../../utils/api';
 import { emptyWallet, walletApi } from '../../api/wallet';
-import type { LoyaltyWallet, WalletTransaction } from '../../types/clubs';
+import type { LoyaltyWallet, WalletTransaction } from '../../types/wallet';
 
 const PAGE_SIZE = 50;
 const money = (value: number) => Math.abs(Number(value) || 0).toLocaleString('en-IN');
@@ -104,7 +104,7 @@ export default function WalletTransactionsPage() {
               ))}
             </div>
           ) : !transactions.length ? (
-            !error ? <EmptyState icon={Wallet} title="No transactions yet" message="Claim club rewards or use wallet credits and the full history will appear here." actionLabel="Open Clubs" actionTo="/app/clubs" /> : null
+            !error ? <EmptyState icon={Wallet} title="No transactions yet" message="Referral bonuses and wallet credits will appear here." /> : null
           ) : (
             <Card padding="none" className="px-4">
               {transactions.map((tx, i) => {

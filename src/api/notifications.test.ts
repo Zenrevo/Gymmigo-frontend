@@ -11,10 +11,10 @@ describe('notification links on the web', () => {
     expect(webRouteFor(low, 'user')).toBeNull();
     expect(webRouteFor({ type: 'member_applied', data: { gym_id: 'g1' } }, 'gym_owner')).toBe('/app/gym-owner/gyms/g1/members');
   });
-  test('member money, clubs and sessions', () => {
+  test('member money and sessions', () => {
     expect(webRouteFor({ type: 'payment_received', data: { gym_id: 'g1' } }, 'user')).toBe('/app/memberships');
     expect(webRouteFor({ type: 'invoice_created', data: { share_url: 'https://x/inv' } }, 'user')).toBe('https://x/inv');
-    expect(webRouteFor({ type: 'coins_earned', data: {} }, 'user')).toBe('/app/clubs');
+    expect(webRouteFor({ type: 'coins_earned', data: {} }, 'user')).toBeNull(); // clubs removed: old pushes open nothing
     expect(webRouteFor({ type: 'session_reminder', data: { session_id: 's1' } }, 'user')).toBe('/app/sessions/s1');
     expect(webRouteFor({ type: 'new_follower', data: {} }, 'user')).toBeNull();
   });

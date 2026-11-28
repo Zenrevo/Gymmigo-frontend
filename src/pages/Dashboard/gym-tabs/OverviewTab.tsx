@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useGym } from '../../../context/GymContext';
-import { Users, TrendingUp, Shield, Building2, Star, QrCode, RefreshCw, Download, Maximize2, Clock, Megaphone, IndianRupee, Layers, Trophy, BarChart3, Settings, CalendarClock, Image as ImageIcon, Wifi, Dumbbell, UserCog, ChevronRight, type LucideIcon } from 'lucide-react';
+import { Users, TrendingUp, Shield, Building2, Star, QrCode, RefreshCw, Download, Maximize2, Clock, Megaphone, IndianRupee, Layers, UserPlus, BarChart3, Settings, CalendarClock, Image as ImageIcon, Wifi, Dumbbell, UserCog, ChevronRight, type LucideIcon } from 'lucide-react';
 import api from '../../../utils/api';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
@@ -325,7 +325,7 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
     { to: 'plans', label: 'Plans', hint: 'Plans and add-ons', icon: Layers },
   ] },
   { title: 'Growth', tools: [
-    { to: 'clubs', label: 'Clubs', hint: 'Retention ladder', icon: Trophy },
+    { to: 'leads', label: 'Leads', hint: 'Referral leads', icon: UserPlus },
     { to: 'reviews', label: 'Reviews', hint: 'Member ratings', icon: Star },
     { to: 'stats', label: 'Stats', hint: 'Traffic trends', icon: BarChart3 },
   ] },

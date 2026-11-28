@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '../../../../utils/api';
 
 const KIND: Record<string, string> = {
   expiry: 'Membership ending', due: 'Payment due', overdue: 'Overdue', manual: 'Sent by you', broadcast: 'Broadcast', digest: 'Your daily summary',
-  budget_alert: 'Reward budget', low_stock: 'Low stock', pt_assigned: 'PT set up', trainer_invite: 'Trainer invite',
+  low_stock: 'Low stock', pt_assigned: 'PT set up', trainer_invite: 'Trainer invite',
 };
 const AUD = [['active', 'Active'], ['expiring', 'Ending this week'], ['expired', 'Lapsed'], ['dues', 'With dues'], ['all', 'Everyone']] as const;
 

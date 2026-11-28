@@ -6,7 +6,7 @@ import {
   Users, Building2, 
   TrendingUp, Star, Plus, ArrowRight, ScanLine, Activity,
   MessageCircle, User, CheckCircle2, Shield, AlertTriangle, MapPin, Calendar,
-  Award, Flame, Trophy, Package,
+  Award, Flame, Trophy,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Link } from 'react-router-dom';
@@ -130,8 +130,6 @@ const UserDashboardView = ({ data, onRefreshData }: { data: any; onRefreshData: 
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [stats, setStats] = useState<any>(null);
   const [statsLoading, setStatsLoading] = useState(true);
-  const [clubReward, setClubReward] = useState<{ pending?: any; available?: any } | null>(null);
-  const [claimingReward, setClaimingReward] = useState(false);
 
   const groupedMemberships = useMemo(() => {
     if (!data?.memberships) return [];
@@ -220,52 +218,6 @@ const UserDashboardView = ({ data, onRefreshData }: { data: any; onRefreshData: 
   const upcomingSessions = data?.upcoming_sessions || [];
   const showTrainingPanel = upcomingSessions.length > 0 || groupedTrainerBookings.length === 0;
 
-  useEffect(() => {
-    let mounted = true;
-    const fetchClubReward = async () => {
-      if (!primaryGym?.gym_id) {
-        setClubReward(null);
-        return;
-      }
-      try {
-        const [fitcardRes, claimsRes] = await Promise.all([
-          api.get(`/clubs/fitcard/me?gym_id=${primaryGym.gym_id}`),
-          api.get(`/clubs/reward-claims/my?gym_id=${primaryGym.gym_id}`).catch(() => ({ data: { data: { claims: [] } } })),
-        ]);
-        if (!mounted) return;
-        const clubs = fitcardRes.data?.data?.clubs || [];
-        const claims = claimsRes.data?.data?.claims || [];
-        const pending = claims.find((claim: any) => claim.status === 'claimed');
-        const available = clubs.find((club: any) => !claims.some((claim: any) => claim.club_code === club.code && claim.status !== 'cancelled'));
-        setClubReward({ pending, available });
-      } catch {
-        if (mounted) setClubReward(null);
-      }
-    };
-    fetchClubReward();
-    return () => { mounted = false; };
-  }, [primaryGym?.gym_id]);
-
-  const claimReward = async () => {
-    const available = clubReward?.available;
-    if (!primaryGym?.gym_id || !available?.code) return;
-    setClaimingReward(true);
-    try {
-      await api.post('/clubs/reward-claims', {
-        gym_id: primaryGym.gym_id,
-        club_code: available.code,
-      });
-      setClubReward({
-        pending: { club_name: available.name, reward_label: available.reward_preview || 'Reward claim sent', status: 'claimed' },
-        available: null,
-      });
-    } catch (err) {
-      console.error('Failed to claim Club reward:', err);
-    } finally {
-      setClaimingReward(false);
-    }
-  };
-
   if (selectedMembership) {
     return (
       <div className="md:col-span-3">
@@ -343,18 +295,7 @@ const UserDashboardView = ({ data, onRefreshData }: { data: any; onRefreshData: 
           </div>
 
           {primaryGym && (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Link to="/app/clubs" className="flex min-h-[76px] items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 px-4 py-3 text-primary transition-all hover:border-primary/40 hover:bg-primary/15">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-surface-sunken">
-                  <Trophy size={17} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-black uppercase tracking-widest text-ink">Club Road</span>
-                  <span className="mt-1 block truncate text-[11px] font-bold text-ink/45">{totalPoints} pts · {streak} day streak</span>
-                </span>
-                <ArrowRight size={15} />
-              </Link>
-
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <Link to="?social=true&socialTab=profile" className="flex min-h-[76px] items-center gap-3 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-4 py-3 text-cyan-300 transition-all hover:border-cyan-400/40 hover:bg-cyan-400/15">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-surface-sunken">
                   <Award size={17} />
@@ -377,42 +318,6 @@ const UserDashboardView = ({ data, onRefreshData }: { data: any; onRefreshData: 
                 <ArrowRight size={15} />
               </Link>
 
-              {clubReward?.available ? (
-                <button
-                  type="button"
-                  onClick={claimReward}
-                  disabled={claimingReward}
-                  className="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-left text-emerald-300 transition-all hover:border-emerald-400/40 hover:bg-emerald-400/15 disabled:opacity-70"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-surface-sunken">
-                    <Package size={17} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-black uppercase tracking-widest text-ink">Reward ready</span>
-                    <span className="mt-1 block truncate text-[11px] font-bold text-ink/45">
-                      {claimingReward ? 'Sending claim...' : clubReward.available.reward_preview || clubReward.available.name}
-                    </span>
-                  </span>
-                </button>
-              ) : (
-                <Link
-                  to="/app/clubs"
-                  className="flex min-h-[76px] items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-left text-emerald-300 transition-all hover:border-emerald-400/40 hover:bg-emerald-400/15"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-surface-sunken">
-                    <Package size={17} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-black uppercase tracking-widest text-ink">
-                      {clubReward?.pending ? 'Claim sent' : 'FitCard'}
-                    </span>
-                    <span className="mt-1 block truncate text-[11px] font-bold text-ink/45">
-                      {clubReward?.pending ? clubReward.pending.reward_label || 'Show at gym desk' : 'Share and invite'}
-                    </span>
-                  </span>
-                  <ArrowRight size={15} />
-                </Link>
-              )}
             </div>
           )}
         </section>
@@ -604,13 +509,12 @@ const OwnerDashboardView = ({ data, reviews }: { data: any, reviews: any[] }) =>
   const growthTotals = {
     newLeads: growthItems.reduce((sum: number, item: any) => sum + (item.new_leads || 0), 0),
     trials: growthItems.reduce((sum: number, item: any) => sum + (item.trial_booked || 0), 0),
-    rewards: growthItems.reduce((sum: number, item: any) => sum + (item.pending_reward_claims || 0), 0),
     atRisk: growthItems.reduce((sum: number, item: any) => sum + (item.at_risk_members || 0), 0),
     renewals: growthItems.reduce((sum: number, item: any) => sum + (item.renewals_due_7d || 0), 0),
   };
   const priorityGym = gyms.find((item: any) => {
     const summary = growthByGym[item.gym?.id];
-    return summary?.new_leads || summary?.trial_booked || summary?.pending_reward_claims || summary?.at_risk_members;
+    return summary?.new_leads || summary?.trial_booked || summary?.at_risk_members;
   }) || gyms[0];
   const pickGymFor = (predicate: (summary: any) => boolean) => (
     gyms.find((item: any) => predicate(growthByGym[item.gym?.id] || {})) || priorityGym
@@ -631,17 +535,6 @@ const OwnerDashboardView = ({ data, reviews }: { data: any, reviews: any[] }) =>
           border: 'border-primary/25 bg-primary/10',
           button: 'bg-primary text-black',
           route: ownerRoute(pickGymFor((summary) => (summary.new_leads || 0) > 0), 'leads'),
-        }
-      : growthTotals.rewards > 0
-      ? {
-          icon: Package,
-          title: `${growthTotals.rewards} reward claim${growthTotals.rewards === 1 ? '' : 's'} pending`,
-          copy: 'Redeem benefits fast so Clubs feel like real value.',
-          label: 'Redeem',
-          color: 'text-emerald-300',
-          border: 'border-emerald-400/25 bg-emerald-400/10',
-          button: 'bg-emerald-400 text-black',
-          route: ownerRoute(pickGymFor((summary) => (summary.pending_reward_claims || 0) > 0), 'clubs'),
         }
       : growthTotals.atRisk > 0
       ? {
@@ -742,7 +635,7 @@ const OwnerDashboardView = ({ data, reviews }: { data: any, reviews: any[] }) =>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <GrowthSignal label="New leads" value={growthTotals.newLeads} tone="text-primary" />
               <GrowthSignal label="Trials" value={growthTotals.trials} tone="text-amber-300" />
-              <GrowthSignal label="Rewards" value={growthTotals.rewards} tone="text-emerald-300" />
+              <GrowthSignal label="Renewals (7d)" value={growthTotals.renewals} tone="text-emerald-300" />
               <GrowthSignal label="At risk" value={growthTotals.atRisk} tone="text-red-300" />
             </div>
           </div>
@@ -837,7 +730,7 @@ const OwnerDashboardView = ({ data, reviews }: { data: any, reviews: any[] }) =>
                   {growthByGym[item.gym.id].new_leads || 0} new leads
                 </span>
                 <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-black uppercase text-emerald-200">
-                  {growthByGym[item.gym.id].pending_reward_claims || 0} rewards
+                  {growthByGym[item.gym.id].renewals_due_7d || 0} renewals
                 </span>
                 <span className="rounded-full border border-red-400/20 bg-red-400/10 px-3 py-1.5 text-[10px] font-black uppercase text-red-200">
                   {growthByGym[item.gym.id].at_risk_members || 0} at risk

@@ -10,7 +10,7 @@ import { PageTitle } from '../ui';
 type OverviewData = {
   users: { total: number; new_7d: number; new_30d: number; banned: number; deactivated: number; trainers: number; gym_owners: number; active_7d: number };
   gyms: { total: number; verified: number; inactive: number };
-  queues: { trainer_verifications: number; owner_verifications: number; membership_requests: number; booking_requests: number; club_transfers: number };
+  queues: { trainer_verifications: number; owner_verifications: number; membership_requests: number; booking_requests: number };
   memberships: { active: number; pending: number };
   bookings: { pending: number; confirmed: number };
   cash: { gym_collected_30d: number; trainer_collected_30d: number; gym_due: number; trainer_due: number };
@@ -39,7 +39,6 @@ export default function Overview() {
                 { label: 'Gym owner verifications', n: d.queues.owner_verifications, to: '/admin/verifications?kind=gym_owner', perm: 'verification.manage' },
                 { label: 'Membership requests', n: d.queues.membership_requests, to: '/admin/memberships?status=pending', perm: 'memberships.view' },
                 { label: 'Trainer requests', n: d.queues.booking_requests, to: '/admin/bookings?status=pending', perm: 'bookings.view' },
-                { label: 'Club transfers', n: d.queues.club_transfers, to: '/admin/club-transfers', perm: 'clubs.manage' },
               ].filter(x => can(x.perm)).map(x => (
                 <Link key={x.label} to={x.to} className="group flex items-center justify-between gap-3 rounded-gm-xl border border-border bg-surface p-4 shadow-card hover:border-accent-border">
                   <span>

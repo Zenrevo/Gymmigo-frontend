@@ -20,6 +20,7 @@ export default function PremiumFitCard({ compact = false }: PremiumFitCardProps)
   const [loading, setLoading] = useState(true);
   const [cardData, setCardData] = useState<any>(null);
   const [gymSummary, setGymSummary] = useState<any>(null);
+  const [stats, setStats] = useState<{ streak?: number; competition?: { total_points?: number } } | null>(null);
   const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number; size: number }>>([]);
   const [isCopied, setIsCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -52,20 +53,22 @@ export default function PremiumFitCard({ compact = false }: PremiumFitCardProps)
   const fetchCardData = async () => {
     try {
       setLoading(true);
-      const [fitcardRes, membershipsRes] = await Promise.all([
+      const [fitcardRes, membershipsRes, statsRes] = await Promise.all([
         api.get('/clubs/fitness-card/me').catch(() => ({ data: { data: null } })),
-        api.get('/memberships/my').catch(() => ({ data: { data: null } }))
+        api.get('/memberships/my').catch(() => ({ data: { data: null } })),
+        api.get('/memberships/dashboard-stats').catch(() => ({ data: { data: null } })),
       ]);
 
       setCardData(fitcardRes.data?.data || null);
+      setStats(statsRes.data?.data || null);
 
       const activeMembership = (membershipsRes.data?.data?.memberships || [])
         .find((m: any) => m.status === 'active');
 
       if (activeMembership?.gym_id) {
-        const clubRes = await api.get(`/clubs/fitcard/me?gym_id=${activeMembership.gym_id}`)
+        const fitRes = await api.get(`/clubs/fitcard/me?gym_id=${activeMembership.gym_id}`)
           .catch(() => ({ data: { data: null } }));
-        setGymSummary(clubRes.data?.data || null);
+        setGymSummary(fitRes.data?.data || null);
       }
     } catch (error) {
       console.error('Failed to load Premium FitCard data:', error);
@@ -99,10 +102,11 @@ export default function PremiumFitCard({ compact = false }: PremiumFitCardProps)
 
   // Fallbacks if backend doesn't return data
   const displayName = user?.full_name || 'Gymmigo Elite Member';
-  const streak = gymSummary?.fitcard?.current_streak || cardData?.fitness_card?.current_streak || 0;
-  const totalPoints = gymSummary?.fitcard?.total_points || cardData?.fitness_card?.total_points || 350;
-  const totalCheckIns = gymSummary?.fitcard?.total_check_ins || cardData?.fitness_card?.total_check_ins || 14;
-  const currentTier = gymSummary?.journey?.current_tier || gymSummary?.clubs?.length || 1;
+  const streak = stats?.streak ?? 0;
+  const totalPoints = stats?.competition?.total_points ?? 0;
+  const totalCheckIns = gymSummary?.fitcard?.total_check_ins ?? 0;
+  // Card colour follows check-in milestones at the member's gym.
+  const currentTier = totalCheckIns >= 500 ? 6 : totalCheckIns >= 250 ? 5 : totalCheckIns >= 120 ? 4 : totalCheckIns >= 60 ? 3 : totalCheckIns >= 25 ? 2 : 1;
   const cardCode = String(
     cardData?.share?.card_code || cardData?.fitness_card?.card_code || gymSummary?.fitness_card?.card_code || 'ABC123'
   ).toUpperCase();
