@@ -2,7 +2,7 @@ import {
   Activity,
   Building2,
   CalendarDays,
-  CalendarClock,
+  BadgeCheck,
   Compass,
   Dumbbell,
   Footprints,
@@ -59,13 +59,7 @@ const I = {
   profile: { key: 'profile', label: 'Profile', to: '/app/profile', icon: UserRound } as NavItem,
 };
 
-const trainerTab = (key: string, label: string, icon: LucideIcon): NavItem => ({
-  key,
-  label,
-  to: `/app/dashboard?tab=${key}`,
-  icon,
-  exact: true,
-});
+const trainerTab = (key: string, label: string, icon: LucideIcon): NavItem => ({ key, label, to: `/app/trainer/${key}`, icon });
 
 export function roleNav(role: string | undefined): RoleNav {
   if (role === 'gym_owner' || role === 'gym_manager') {
@@ -83,18 +77,17 @@ export function roleNav(role: string | undefined): RoleNav {
   }
   if (role === 'trainer') {
     const clients = trainerTab('clients', 'Clients', Users);
-    const bookings = trainerTab('bookings', 'Bookings', CalendarClock);
     const schedule = trainerTab('schedule', 'Schedule', CalendarDays);
-    const packages = trainerTab('packages', 'Packages & pricing', Package);
-    const home: NavItem = { ...I.home, to: '/app/dashboard?tab=overview' };
+    const packages = trainerTab('packages', 'Packages', Package);
+    const coachProfile = trainerTab('profile', 'Trainer profile', BadgeCheck);
     return {
       sections: [
-        { key: 'main', items: [home] },
-        { key: 'coaching', label: 'Coaching', items: [clients, bookings, schedule, packages] },
+        { key: 'main', items: [I.home] },
+        { key: 'coaching', label: 'Coaching', items: [clients, schedule, packages, coachProfile] },
         { key: 'you', label: 'More', items: [I.explore, { ...I.migo, center: false }, I.profile] },
       ],
-      tabs: [home, clients, I.migo, schedule, I.profile],
-      more: [bookings, packages, I.explore],
+      tabs: [I.home, clients, I.migo, schedule, I.profile],
+      more: [packages, coachProfile, I.explore],
     };
   }
   const more: NavItem[] = [

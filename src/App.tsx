@@ -55,6 +55,10 @@ const GalleryTab = lazy(() => import('./pages/Dashboard/gym-tabs/GalleryTab'));
 const ReviewsTab = lazy(() => import('./pages/Dashboard/gym-tabs/ReviewsTab'));
 const SettingsTab = lazy(() => import('./pages/Dashboard/gym-tabs/SettingsTab'));
 const NotificationsPage = lazy(() => import('./pages/Notifications/NotificationsPage'));
+const TrainerBookings = lazy(() => import('./pages/Trainer/TrainerBookings'));
+const TrainerSchedule = lazy(() => import('./pages/Trainer/TrainerSchedule'));
+const TrainerPackages = lazy(() => import('./pages/Trainer/TrainerPackages'));
+const TrainerWorkspaceProfile = lazy(() => import('./pages/Trainer/TrainerProfile'));
 const BillingTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/BillingTab'));
 const RemindersTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/RemindersTab'));
 const PosTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/PosTab'));
@@ -128,6 +132,11 @@ const AppRoutes = () => (
       <Route path="discovery" element={<Discovery />} />
       <Route path="gyms/:gymId" element={<GymProfile />} />
       <Route path="trainers/:trainerId" element={<TrainerProfile />} />
+      <Route path="trainer" element={<Navigate to="/app/dashboard" replace />} />
+      <Route path="trainer/clients" element={<TrainerBookings />} />
+      <Route path="trainer/schedule" element={<TrainerSchedule />} />
+      <Route path="trainer/packages" element={<TrainerPackages />} />
+      <Route path="trainer/profile" element={<TrainerWorkspaceProfile />} />
       <Route path="sessions/:sessionId" element={<SessionDetail />} />
       <Route path="profile" element={<Profile />} />
       <Route path="devices" element={<WatchGuidePage />} />

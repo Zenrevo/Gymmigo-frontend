@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Dumbbell, Trophy } from 'lucide-react';
 import { SegmentedControl, Text } from '../../components/kit';
 import { useAuth } from '../../context/AuthContext';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import PageLoader from '../../components/PageLoader';
 import GymHome from './GymHome';
 import SportsHome from './SportsHome';
@@ -11,7 +11,13 @@ import { TodayRail } from './TodayRail';
 import { HOME_MODE_KEY, readHomeMode, type HomeMode } from './homeMode';
 
 const OwnerHome = lazy(() => import('../Owner/OwnerHome'));
-const TrainerDashboard = lazy(() => import('../Dashboard/TrainerDashboard'));
+const TrainerHome = lazy(() => import('../Trainer/TrainerHome'));
+
+/** Old `/app/dashboard?tab=…` trainer links → the trainer pages. */
+const TRAINER_TAB: Record<string, string> = {
+  clients: 'clients', bookings: 'clients', schedule: 'schedule', sessions: 'schedule', packages: 'packages',
+  certifications: 'profile', gallery: 'profile', settings: 'profile', reviews: 'profile',
+};
 
 const greeting = (h: number) => (h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -66,11 +72,14 @@ function MemberHome() {
 /** Home for the active role. Owner and trainer homes load only for those roles. */
 export default function HomePage() {
   const { user } = useAuth();
+  const [params] = useSearchParams();
   const role = user?.active_role;
+  const legacyTab = role === 'trainer' ? TRAINER_TAB[params.get('tab') ?? ''] : undefined;
+  if (legacyTab) return <Navigate to={`/app/trainer/${legacyTab}`} replace />;
   if (role === 'user') return <MemberHome />;
   if (role === 'gym_owner' || role === 'gym_manager' || role === 'trainer') {
     return (
-      <Suspense fallback={<PageLoader />}>{role === 'trainer' ? <TrainerDashboard /> : <OwnerHome />}</Suspense>
+      <Suspense fallback={<PageLoader />}>{role === 'trainer' ? <TrainerHome /> : <OwnerHome />}</Suspense>
     );
   }
   return <Navigate to="/onboarding/role" replace />;
