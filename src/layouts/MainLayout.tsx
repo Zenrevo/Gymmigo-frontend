@@ -16,6 +16,7 @@ import { UpdatesMenu } from './UpdatesMenu';
 import { usePageTitle } from './usePageTitle';
 import { gymIcon as GymIcon, gymNav, isActive, roleNav, type NavItem } from './navConfig';
 import { useSidebarCollapsed } from './useSidebarCollapsed';
+import AppErrorBoundary from '../components/AppErrorBoundary';
 
 /**
  * App shell, mirroring the mobile app:
@@ -296,7 +297,9 @@ export default function MainLayout() {
 
           <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-12 md:pt-8">
             <Suspense fallback={<PageLoader />}>
-              <Outlet />
+              <AppErrorBoundary resetKey={location.pathname}>
+                <Outlet />
+              </AppErrorBoundary>
             </Suspense>
           </main>
         </div>

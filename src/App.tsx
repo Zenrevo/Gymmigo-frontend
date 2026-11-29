@@ -11,6 +11,8 @@ import { DialogHost } from './components/kit';
 import { resolveGuardRedirect } from './auth/onboarding';
 import { Legacy } from './layouts/LegacyTheme';
 import NotFoundPage from './pages/Public/NotFoundPage';
+import AppErrorBoundary from './components/AppErrorBoundary';
+import AppNotFound from './pages/NotFound/AppNotFound';
 import { RobotsGuard } from './seo/RobotsGuard';
 import PrivacyPolicy from './pages/Public/PrivacyPolicy';
 import TermsConditions from './pages/Public/TermsConditions';
@@ -86,9 +88,9 @@ const ProtectedRoute = ({ children, requireOnboarding = true }: { children: Reac
 };
 
 const NotFoundRedirect = () => {
-  const { token, isLoading } = useAuth();
+  const { isLoading } = useAuth();
   if (isLoading) return null;
-  return token ? <Navigate to="/app/dashboard" replace /> : <NotFoundPage />;
+  return <NotFoundPage />;
 };
 
 /** Old /register-role links (marketing pages, emails) → the new role step, keeping ?role=. */
@@ -142,6 +144,7 @@ const AppRoutes = () => (
       {migoRoutes}
       {activityRoutes}
       {runTogetherRoutes}
+      <Route path="*" element={<AppNotFound />} />
       <Route path="coming-soon" element={<L><ComingSoon /></L>} />
       <Route path="gym-owner/add-gym" element={<AddGymPage />} />
       <Route path="gym-owner/gyms/:gymId" element={<GymProvider><GymManageDashboard /></GymProvider>}>
@@ -188,6 +191,7 @@ function App() {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
+          <AppErrorBoundary fullScreen>
           <AuthProvider>
               <NotificationProvider>
                 <NotificationContainer />
@@ -195,6 +199,7 @@ function App() {
                 <AppRoutes />
               </NotificationProvider>
           </AuthProvider>
+          </AppErrorBoundary>
         </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>
