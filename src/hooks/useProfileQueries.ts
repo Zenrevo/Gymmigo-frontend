@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { profileApi } from '../api/profile';
-import { walletApi } from '../api/wallet';
 
 export const profileKeys = {
   me: ['profile', 'me'] as const,
@@ -10,7 +9,6 @@ export const profileKeys = {
   memberships: ['memberships', 'my'] as const,
   social: (id?: string) => ['social', 'counts', id] as const,
   fitnessCard: ['fitcard', 'me'] as const,
-  wallet: ['wallet', 'me'] as const,
 };
 
 const soft = <T,>(fn: () => Promise<T>, fallback: T) => () => fn().catch(() => fallback);
@@ -31,4 +29,3 @@ export const useSocialCounts = (userId?: string) =>
   });
 export const useFitnessCard = () =>
   useQuery({ queryKey: profileKeys.fitnessCard, queryFn: soft(profileApi.fitnessCard, null) });
-export const useWallet = () => useQuery({ queryKey: profileKeys.wallet, queryFn: soft(walletApi.me, null) });

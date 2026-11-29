@@ -17,14 +17,15 @@ type OverviewData = {
   signups_30d: { date: string; count: number }[];
 };
 
-export default function Overview() {
+/** Platform totals. Shown under the live view on the admin home. */
+export default function Overview({ bare = false }: { bare?: boolean }) {
   const { admin, can } = useAdmin();
   const q = useQuery({ queryKey: ['admin', 'overview'], queryFn: () => adminGet<OverviewData>('/overview') });
   const d = q.data;
 
   return (
     <>
-      <PageTitle title={`Hello${admin?.full_name ? `, ${admin.full_name.split(' ')[0]}` : ''}`} subtitle="Everything happening on Gymmigo right now." />
+      {bare ? <Text variant="subtitle" className="mt-4">Totals</Text> : <PageTitle title={`Hello${admin?.full_name ? `, ${admin.full_name.split(' ')[0]}` : ''}`} subtitle="Everything happening on Gymmigo right now." />}
       {q.isLoading ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-28" rounded="xl" />)}</div>
       ) : q.isError || !d ? (

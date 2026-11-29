@@ -1,3 +1,4 @@
+import Overview from './Overview';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CircleCheck, RefreshCw } from 'lucide-react';
@@ -112,6 +113,7 @@ export default function Live() {
           <ClientCrashes />
         </div>
       )}
+      <Overview bare />
     </>
   );
 }

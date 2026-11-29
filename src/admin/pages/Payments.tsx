@@ -12,13 +12,14 @@ type Data = {
   trainer_payments: { id: string; amount: number; paid_at: string; note: string | null }[];
 };
 
-export default function Payments() {
+/** Cash collected by gyms and trainers. Shown at the bottom of Money. */
+export default function Payments({ bare = false }: { bare?: boolean }) {
   const [days, setDays] = useState('30');
   const q = useQuery({ queryKey: ['admin', 'payments', days], queryFn: () => adminGet<Data>('/payments', { days }) });
   const d = q.data;
   return (
     <>
-      <PageTitle title="Cash payments" subtitle="Online payments are off: everything is cash, recorded by the gym or trainer when they receive it." />
+      {bare ? <Text variant="subtitle" className="mt-6">Cash collected</Text> : <PageTitle title="Cash payments" subtitle="Everything is cash, recorded by the gym or trainer when they receive it." />}
       <Toolbar>
         <Select label="Period" value={days} onChange={setDays} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }, { value: '365', label: 'Last year' }]} />
       </Toolbar>

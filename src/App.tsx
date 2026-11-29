@@ -9,7 +9,6 @@ import { NotificationContainer } from './components/Toast';
 import PageLoader from './components/PageLoader';
 import { DialogHost } from './components/kit';
 import { resolveGuardRedirect } from './auth/onboarding';
-import { Legacy } from './layouts/LegacyTheme';
 import NotFoundPage from './pages/Public/NotFoundPage';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import AppNotFound from './pages/NotFound/AppNotFound';
@@ -27,7 +26,6 @@ import { migoRoutes } from './routes/migoRoutes';
 import { runTogetherRoutes } from './routes/runTogetherRoutes';
 import './index.css';
 
-const ComingSoon = lazy(() => import('./components/ComingSoon'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const MainLayout = lazy(() => import('./layouts/MainLayout'));
 const WithLocation = lazy(() => import('./layouts/WithLocation'));
@@ -43,7 +41,6 @@ const GymProfile = lazy(() => import('./pages/Discovery/GymProfile'));
 const TrainerProfile = lazy(() => import('./pages/Discovery/TrainerProfile'));
 const SessionDetail = lazy(() => import('./pages/Dashboard/SessionDetail'));
 const Profile = lazy(() => import('./pages/Profile/Profile'));
-const WalletTransactionsPage = lazy(() => import('./pages/Profile/WalletTransactionsPage'));
 const WatchGuidePage = lazy(() => import('./pages/Devices/WatchGuidePage'));
 const MyMembershipsPage = lazy(() => import('./pages/Memberships/MyMembershipsPage'));
 const AddGymPage = lazy(() => import('./pages/Dashboard/AddGymPage'));
@@ -57,7 +54,6 @@ const AmenitiesTab = lazy(() => import('./pages/Dashboard/gym-tabs/AmenitiesTab'
 const GalleryTab = lazy(() => import('./pages/Dashboard/gym-tabs/GalleryTab'));
 const ReviewsTab = lazy(() => import('./pages/Dashboard/gym-tabs/ReviewsTab'));
 const SettingsTab = lazy(() => import('./pages/Dashboard/gym-tabs/SettingsTab'));
-const FinanceTab = lazy(() => import('./pages/Dashboard/gym-tabs/FinanceTab'));
 const NotificationsPage = lazy(() => import('./pages/Notifications/NotificationsPage'));
 const BillingTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/BillingTab'));
 const RemindersTab = lazy(() => import('./pages/Dashboard/gym-tabs/suite/RemindersTab'));
@@ -99,7 +95,6 @@ const RegisterRoleRedirect = () => {
   return <Navigate to={`/onboarding/role${search}`} replace />;
 };
 
-const L = ({ children }: { children: ReactNode }) => <Legacy>{children}</Legacy>;
 
 const AppRoutes = () => (
   <Suspense fallback={<PageLoader fullScreen message="" />}>
@@ -137,7 +132,7 @@ const AppRoutes = () => (
       <Route path="profile" element={<Profile />} />
       <Route path="devices" element={<WatchGuidePage />} />
       <Route path="memberships" element={<MyMembershipsPage />} />
-      <Route path="wallet-transactions" element={<WalletTransactionsPage />} />
+      <Route path="wallet-transactions" element={<Navigate to="/app/profile" replace />} />
       <Route path="clubs/*" element={<Navigate to="/app" replace />} />
       <Route path="notifications" element={<NotificationsPage />} />
       <Route path="rank-run" element={<Navigate to="/app/run-together" replace />} />
@@ -145,7 +140,6 @@ const AppRoutes = () => (
       {activityRoutes}
       {runTogetherRoutes}
       <Route path="*" element={<AppNotFound />} />
-      <Route path="coming-soon" element={<L><ComingSoon /></L>} />
       <Route path="gym-owner/add-gym" element={<AddGymPage />} />
       <Route path="gym-owner/gyms/:gymId" element={<GymProvider><GymManageDashboard /></GymProvider>}>
         <Route index element={<OverviewTab />} />
@@ -158,7 +152,7 @@ const AppRoutes = () => (
         <Route path="gallery" element={<GalleryTab />} />
         <Route path="reviews" element={<ReviewsTab />} />
         <Route path="settings" element={<SettingsTab />} />
-        <Route path="finance" element={<FinanceTab />} />
+        <Route path="finance" element={<Navigate to="../billing?view=ledger" replace />} />
         <Route path="stats" element={<Navigate to="../analytics" replace />} />
         <Route path="analytics" element={<AnalyticsTab />} />
         <Route path="billing" element={<BillingTab />} />

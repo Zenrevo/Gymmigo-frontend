@@ -296,7 +296,7 @@ export function AddressesSheet({ open, onClose, addresses, onChanged }: { open: 
       <Sheet
         open={open && !mapOpen}
         onClose={onClose}
-        eyebrow="Membership & wallet"
+        eyebrow="Membership"
         title="Home location"
         footer={<Button label="Add a location on the map" icon={Plus} loading={busy === 'add'} onClick={() => setMapOpen(true)} fullWidth />}>
         {addresses.length ? (

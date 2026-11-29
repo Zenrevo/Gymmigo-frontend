@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Dumbbell, Trophy } from 'lucide-react';
 import { SegmentedControl, Text } from '../../components/kit';
 import { useAuth } from '../../context/AuthContext';
-import { Legacy } from '../../layouts/LegacyTheme';
-import Dashboard from '../Dashboard/Dashboard';
-import TrainerDashboard from '../Dashboard/TrainerDashboard';
-import OwnerHome from '../Owner/OwnerHome';
+import { Navigate } from 'react-router-dom';
+import PageLoader from '../../components/PageLoader';
 import GymHome from './GymHome';
 import SportsHome from './SportsHome';
 import { StartChecklist } from './StartChecklist';
 import { TodayRail } from './TodayRail';
 import { HOME_MODE_KEY, readHomeMode, type HomeMode } from './homeMode';
+
+const OwnerHome = lazy(() => import('../Owner/OwnerHome'));
+const TrainerDashboard = lazy(() => import('../Dashboard/TrainerDashboard'));
 
 const greeting = (h: number) => (h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -62,15 +63,15 @@ function MemberHome() {
   );
 }
 
-/** Home: members get the Gym | Sports dashboard; owners and trainers keep their dashboards. */
+/** Home for the active role. Owner and trainer homes load only for those roles. */
 export default function HomePage() {
   const { user } = useAuth();
-  if (user?.active_role === 'user') return <MemberHome />;
-  if (user?.active_role === 'gym_owner' || user?.active_role === 'gym_manager') return <OwnerHome />;
-  if (user?.active_role === 'trainer') return <TrainerDashboard />;
-  return (
-    <Legacy>
-      <Dashboard />
-    </Legacy>
-  );
+  const role = user?.active_role;
+  if (role === 'user') return <MemberHome />;
+  if (role === 'gym_owner' || role === 'gym_manager' || role === 'trainer') {
+    return (
+      <Suspense fallback={<PageLoader />}>{role === 'trainer' ? <TrainerDashboard /> : <OwnerHome />}</Suspense>
+    );
+  }
+  return <Navigate to="/onboarding/role" replace />;
 }

@@ -8,9 +8,7 @@ import {
   Footprints,
   Home,
   Image,
-  IndianRupee,
   LayoutDashboard,
-  MessagesSquare,
   Package,
   PlusCircle,
   Settings,
@@ -36,7 +34,6 @@ export type NavItem = {
   to: string;
   icon: LucideIcon;
   center?: boolean;
-  social?: boolean;
   /** Extra path prefixes that also mark this item active. */
   match?: string[];
   /** Active only on an exact path match (and matching query, if `to` has one). */
@@ -59,7 +56,7 @@ const I = {
   explore: { key: 'explore', label: 'Explore', to: '/app/discovery', icon: Compass, match: ['/app/gyms', '/app/trainers'] } as NavItem,
   migo: { key: 'migo', label: 'Migo', to: '/app/assistant', icon: Zap, center: true, match: ['/app/plans', '/app/programs'] } as NavItem,
   plan: { key: 'plan', label: 'Plan', to: '/app/calendar', icon: CalendarDays, match: ['/app/sessions'] } as NavItem,
-  profile: { key: 'profile', label: 'Profile', to: '/app/profile', icon: UserRound, match: ['/app/wallet-transactions'] } as NavItem,
+  profile: { key: 'profile', label: 'Profile', to: '/app/profile', icon: UserRound } as NavItem,
 };
 
 const trainerTab = (key: string, label: string, icon: LucideIcon): NavItem => ({
@@ -104,7 +101,6 @@ export function roleNav(role: string | undefined): RoleNav {
     { key: 'activity', label: 'Activity', to: '/app/activity', icon: Activity },
     { key: 'run-together', label: 'Run together', to: '/app/run-together', icon: Footprints, match: ['/app/run-room', '/app/run-club', '/app/rank-run'] },
     { key: 'people', label: 'People', to: '/app/people', icon: Users, match: ['/app/u/'] },
-    { key: 'social', label: 'Social feed', to: '#social', icon: MessagesSquare, social: true },
   ];
   return {
     sections: [
@@ -123,9 +119,8 @@ export function gymNav(gymId: string): NavItem[] {
   return [
     { key: 'overview', label: 'Dashboard', to: base, icon: Home, exact: true },
     l('members', 'Members', Users),
-    l('billing', 'Billing & dues', Wallet),
+    { ...l('billing', 'Money', Wallet), match: [`${base}/finance`] },
     l('pos', 'Point of sale', ShoppingCart),
-    l('finance', 'Finance', IndianRupee),
     l('reminders', 'Reminders', Bell),
     l('analytics', 'Analytics', BarChart3),
     l('trainers', 'Trainers & PT', Dumbbell),
@@ -144,7 +139,6 @@ export function gymNav(gymId: string): NavItem[] {
 export const gymIcon = Building2;
 
 export function isActive(item: NavItem, pathname: string, search = ''): boolean {
-  if (item.social) return false;
   const [path, query] = item.to.split('?');
   if (query) {
     if (pathname !== path) return false;

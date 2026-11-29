@@ -10,7 +10,7 @@ export const OPEN_LOCATION_EVENT = 'gm:open-location';
 export const OPEN_SWITCHER_EVENT = 'gm:open-switcher';
 
 /** ⌘K / Ctrl+K: jump to any page or action, or ask Migo when nothing matches. */
-export function QuickSwitcher({ nav, isMember, onSocial }: { nav: NavItem[]; isMember: boolean; onSocial: () => void }) {
+export function QuickSwitcher({ nav, isMember }: { nav: NavItem[]; isMember: boolean }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -47,7 +47,7 @@ export function QuickSwitcher({ nav, isMember, onSocial }: { nav: NavItem[]; isM
       label: n.label,
       hint: 'Page',
       icon: n.icon,
-      run: n.social ? onSocial : go(n.to),
+      run: go(n.to),
     }));
     const actions: Entry[] = [
       { key: 'act-ask', label: 'Ask Migo', hint: 'Coach', icon: Sparkles, run: go('/app/assistant'), keywords: 'ai coach chat' },
@@ -64,7 +64,7 @@ export function QuickSwitcher({ nav, isMember, onSocial }: { nav: NavItem[]; isM
     ];
     const seen = new Set<string>();
     return [...pages, ...actions].filter(e => (seen.has(e.label) ? false : (seen.add(e.label), true)));
-  }, [nav, isMember, navigate, onSocial]);
+  }, [nav, isMember, navigate]);
 
   const query = q.trim().toLowerCase();
   const results = query ? entries.filter(e => `${e.label} ${e.keywords ?? ''}`.toLowerCase().includes(query)) : entries;

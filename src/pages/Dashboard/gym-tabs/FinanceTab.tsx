@@ -11,10 +11,9 @@ import {
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { inr, type Product } from '../../../api/ownerSuite';
+import { inr } from '../../../api/ownerSuite';
 import { InvoiceSheet } from './suite/BillingTab';
 import { NewInvoiceSheet } from './suite/NewInvoiceSheet';
-import { ProductSheet } from './suite/ProductSheet';
 
 interface Invoice {
   id: string;
@@ -49,7 +48,7 @@ const FinanceTab = () => {
   const { showNotification } = useNotification();
   const location = useLocation();
 
-  const [activeSubTab, setActiveSubTab] = useState<'invoices' | 'expenses' | 'products'>('invoices');
+  const [activeSubTab, setActiveSubTab] = useState<'invoices' | 'expenses'>('invoices');
   const [summary, setSummary] = useState<Summary>({ revenue: 0, expenses: 0, profit: 0 });
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -68,24 +67,6 @@ const FinanceTab = () => {
   // Sheets (same builders as the app)
   const [newInvoice, setNewInvoice] = useState<null | { preset: { user_id: string; user_name: string | null; user_phone: string | null } | null }>(null);
   const [openInvoice, setOpenInvoice] = useState<string | null>(null);
-  const [editProduct, setEditProduct] = useState<Product | 'new' | null>(null);
-
-  // Product State
-  const [products, setProducts] = useState<Product[]>([]);
-
-  const fetchProducts = async () => {
-    try {
-      const response = await api.get(`/gym-owner/gyms/${gymId}/products`);
-      setProducts(response.data.data || []);
-    } catch (err) {
-      console.error('Failed to fetch products', err);
-    }
-  };
-
-  useEffect(() => {
-    if (gymId) fetchProducts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gymId]);
 
   // Handle incoming memberId from state (e.g. "Create invoice" on a member)
   useEffect(() => {
@@ -225,6 +206,7 @@ const FinanceTab = () => {
 
   return (
     <div className="space-y-8 pb-12">
+      {/* Shown inside Money (billing), under "Invoices & expenses". */}
       {/* Month Filter */}
       <div className="flex justify-end">
         <input 
@@ -316,15 +298,6 @@ const FinanceTab = () => {
             >
               Expenses
             </button>
-            <button 
-              onClick={() => setActiveSubTab('products')}
-              className={clsx(
-                "px-6 py-2 rounded-lg text-sm font-bold transition-all",
-                activeSubTab === 'products' ? "bg-accent text-on-accent" : "text-ink-muted hover:text-ink"
-              )}
-            >
-              Products
-            </button>
           </div>
 
           <div className="flex gap-2">
@@ -335,19 +308,12 @@ const FinanceTab = () => {
               >
                 <Plus size={16} /> Generate Invoice
               </button>
-            ) : activeSubTab === 'expenses' ? (
+            ) : (
               <button 
                 onClick={() => openExpense()}
                 className="inline-flex items-center justify-center gap-2 rounded-gm-lg bg-accent px-5 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-pressed disabled:opacity-50 px-4 py-2 flex items-center gap-2 text-xs"
               >
                 <Plus size={16} /> Log Expense
-              </button>
-            ) : (
-              <button 
-                onClick={() => setEditProduct('new')}
-                className="inline-flex items-center justify-center gap-2 rounded-gm-lg bg-accent px-5 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-pressed disabled:opacity-50 px-4 py-2 flex items-center gap-2 text-xs"
-              >
-                <Plus size={16} /> Create Product
               </button>
             )}
           </div>
@@ -504,36 +470,6 @@ const FinanceTab = () => {
               </div>
             )}
           </div>
-          ) : activeSubTab === 'products' ? (
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {products.map((p) => (
-                <motion.div 
-                  key={p.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  onClick={() => setEditProduct(p)}
-                  className="p-5 bg-surface-raised border border-border rounded-gm-lg hover:border-accent-border transition-all group cursor-pointer"
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="px-2 py-0.5 bg-accent-soft text-accent-text text-[10px] font-bold uppercase tracking-widest rounded">
-                      {p.category}
-                    </span>
-                    <p className="text-xl font-bold text-ink">₹{p.price.toLocaleString()}</p>
-                  </div>
-                  <h4 className="text-sm font-bold text-ink group-hover:text-accent-text transition-colors">{p.name}</h4>
-                  <p className="text-xs text-ink-muted mt-1">
-                    {p.gst_rate != null ? `GST ${p.gst_rate}%` : 'Gym GST rate'}{p.hsn ? ` · HSN ${p.hsn}` : ''}
-                    {p.track_stock ? <span className={clsx('ml-1 font-semibold', p.low_stock ? 'text-danger' : 'text-ink-muted')}>· {p.stock_qty} in stock</span> : null}
-                  </p>
-                </motion.div>
-              ))}
-              {products.length === 0 && (
-                <div className="col-span-full py-20 text-center opacity-20">
-                  <Plus size={48} className="mx-auto mb-4" />
-                  <p className="text-sm uppercase tracking-widest font-bold">No products created yet</p>
-                </div>
-              )}
-            </div>
           ) : (
             <table className="w-full text-left">
               <thead>
@@ -659,7 +595,6 @@ const FinanceTab = () => {
           onCreated={inv => { setNewInvoice(null); fetchData(); if (inv.balance_due) setOpenInvoice(inv.id); }} />
       ) : null}
       {openInvoice && gymId ? <InvoiceSheet gymId={gymId} invoiceId={openInvoice} onClose={() => setOpenInvoice(null)} onChanged={fetchData} /> : null}
-      {editProduct && gymId ? <ProductSheet gymId={gymId} product={editProduct} onClose={() => setEditProduct(null)} onSaved={fetchProducts} /> : null}
     </div>
   );
 };

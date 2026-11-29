@@ -339,7 +339,7 @@ function ShopModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Dialog title="Gymmigo Shop" onClose={onClose}>
       <p className="text-[15px] leading-7 text-ink-muted">
-        Supplements and gear are sold on our separate store at shop.gymmigo.in. Rewards you earn in the app show up in your wallet there.
+        Supplements and gear are sold on our separate store at shop.gymmigo.in.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <a href={SHOP_URL} target="_blank" rel="noreferrer" onClick={onClose} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-background">

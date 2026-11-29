@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, Suspense } from 'react';
 import PageLoader from '../components/PageLoader';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronsLeft, ChevronsRight, MapPin, Search, Sparkles } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import InfoModal from '../components/InfoModal';
 import MapPickerModal from '../components/MapPickerModal';
-import SocialHubDrawer from '../components/social/SocialHubDrawer';
 import { cn } from '../components/kit';
 import { useAuth } from '../context/AuthContext';
 import { useGeoLocation, type AddressResult } from '../context/LocationContext';
@@ -27,7 +26,6 @@ export default function MainLayout() {
   const { user } = useAuth();
   const { selectedLocation, updateSelectedLocation, isMismatch, currentGPS, isLoaded } = useGeoLocation();
   const location = useLocation();
-  const navigate = useNavigate();
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed();
   const [ownerGyms, setOwnerGyms] = useState<{ id: string; name: string }[]>([]);
   const [mapOpen, setMapOpen] = useState(false);
@@ -44,24 +42,6 @@ export default function MainLayout() {
   const nav = roleNav(role);
   const showLocation = !isOwner;
   const here = (item: NavItem) => isActive(item, location.pathname, location.search);
-
-  // Social hub drawer lives behind ?social=true (kept from the previous shell).
-  const params = new URLSearchParams(location.search);
-  const socialOpen = params.get('social') === 'true';
-  const socialTab = params.get('socialTab') ?? 'feed';
-  const openSocial = (tab = 'feed') => {
-    const p = new URLSearchParams(location.search);
-    p.set('social', 'true');
-    p.set('socialTab', tab);
-    navigate(`${location.pathname}?${p.toString()}`, { replace: true });
-  };
-  const closeSocial = () => {
-    const p = new URLSearchParams(location.search);
-    p.delete('social');
-    p.delete('socialTab');
-    const q = p.toString();
-    navigate(`${location.pathname}${q ? `?${q}` : ''}`, { replace: true });
-  };
 
   useEffect(() => {
     if (!activeGymId) return;
@@ -163,7 +143,7 @@ export default function MainLayout() {
     );
 
   const sideLink = (item: NavItem, nested = false) => {
-    const active = item.social ? socialOpen : here(item);
+    const active = here(item);
     const content = (
       <>
         <item.icon size={nested ? 16 : 18} className="shrink-0" aria-hidden />
@@ -171,13 +151,6 @@ export default function MainLayout() {
       </>
     );
     const tip = collapsed ? item.label : undefined;
-    if (item.social) {
-      return (
-        <button key={item.key} type="button" title={tip} onClick={() => openSocial('feed')} className={linkClass(active, nested)}>
-          {content}
-        </button>
-      );
-    }
     return (
       <Link key={item.key} to={item.to} title={tip} aria-current={active ? 'page' : undefined} className={linkClass(active, nested)}>
         {content}
@@ -291,7 +264,7 @@ export default function MainLayout() {
                 <Search size={18} aria-hidden />
               </button>
               <UpdatesMenu enabled={role === 'user'} role={role} />
-              <AvatarMenu extraNav={nav.more} onSocial={() => openSocial('feed')} />
+              <AvatarMenu extraNav={nav.more} />
             </div>
           </header>
 
@@ -360,8 +333,7 @@ export default function MainLayout() {
             if (detected) updateSelectedLocation(detected);
           }}
         />
-        <SocialHubDrawer isOpen={socialOpen} onClose={closeSocial} defaultTab={socialTab} />
-        <QuickSwitcher nav={allNav} isMember={role === 'user'} onSocial={() => openSocial('feed')} />
+        <QuickSwitcher nav={allNav} isMember={role === 'user'} />
       </div>
   );
 }

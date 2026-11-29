@@ -35,7 +35,7 @@ export function webRouteFor(n: Pick<InboxItem, 'type' | 'data'>, role?: string |
   if (t.startsWith('membership_') || t.startsWith('gym_') || ['payment_received', 'invoice_created', 'pos_receipt', 'refund'].includes(t)) {
     return s('share_url') && t === 'invoice_created' ? s('share_url')! : '/app/memberships';
   }
-  if (t === 'program_reminder') return '/app/migo';
+  if (t === 'program_reminder') return '/app/assistant';
   return null;
 }
 

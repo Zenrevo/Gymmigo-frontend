@@ -2,6 +2,7 @@ const TOOL_NAMES = [
   'get_user_profile',
   'get_workout_history',
   'get_diet_history',
+  'get_membership_info',
   'get_membership_and_wallet_info',
   'search_exercise_media',
   'get_youtube_videos',

@@ -10,7 +10,7 @@ import type { NavItem } from './navConfig';
 const ROLE_LABEL: Record<string, string> = { user: 'Member', trainer: 'Trainer', gym_owner: 'Gym owner' };
 
 /** Avatar dropdown: profile, role switch (+ add role), theme, log out; on phones also the extra nav. */
-export function AvatarMenu({ extraNav, onSocial }: { extraNav?: NavItem[]; onSocial?: () => void }) {
+export function AvatarMenu({ extraNav }: { extraNav?: NavItem[] }) {
   const { user, logout, switchRole } = useAuth();
   const { preference, setPreference } = useTheme();
   const navigate = useNavigate();
@@ -70,16 +70,9 @@ export function AvatarMenu({ extraNav, onSocial }: { extraNav?: NavItem[]; onSoc
             <div className="md:hidden">
               {extraNav
                 .filter(i => i.key !== 'profile')
-                .map(i =>
-                  i.social ? (
-                    <button key={i.key} type="button" role="menuitem" onClick={() => (setOpen(false), onSocial?.())} className={menuItemClass}>
-                      <i.icon size={16} aria-hidden />
-                      {i.label}
-                    </button>
-                  ) : (
-                    <MenuLink key={i.key} to={i.to} icon={<i.icon size={16} />} label={i.label} onClick={() => setOpen(false)} />
-                  ),
-                )}
+                .map(i => (
+                  <MenuLink key={i.key} to={i.to} icon={<i.icon size={16} />} label={i.label} onClick={() => setOpen(false)} />
+                ))}
             </div>
           ) : null}
           <div className="my-1.5 h-px bg-border" />

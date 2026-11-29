@@ -6,7 +6,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   Activity,
   Building2,
-  Camera,
   CreditCard,
   FileText,
   Flame,
@@ -20,12 +19,10 @@ import {
   Shield,
   SlidersHorizontal,
   Sparkles,
-  Star,
   Trash2,
   UserCog,
   UserPlus,
   Users,
-  Wallet,
   Watch,
   type LucideIcon,
 } from 'lucide-react';
@@ -58,7 +55,6 @@ import {
   useMyMemberships,
   useProfileMe,
   useSocialCounts,
-  useWallet,
 } from '../../hooks/useProfileQueries';
 import { FitCardPass } from '../../components/profile/FitCardPass';
 import { fitnessQrPayload, pickFitnessCardCode } from '../../components/profile/fitcard';
@@ -75,7 +71,6 @@ const ADDABLE_ROLES = [
 ];
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
-const inr = (n: number) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const daysUntil = (iso: string | null | undefined, now: number) => (iso ? Math.ceil((new Date(iso).getTime() - now) / 86_400_000) : null);
 
 function GroupLabel({ label, meta, metaTo }: { label: string; meta?: string; metaTo?: string }) {
@@ -170,7 +165,6 @@ export default function Profile() {
   const addresses = useAddresses();
   const card = useFitnessCard();
   const memberships = useMyMemberships();
-  const wallet = useWallet();
   const social = useSocialCounts(user?.id);
   const fitness = useFitnessProfile();
 
@@ -318,9 +312,7 @@ export default function Profile() {
             {isMember ? (
               <div className="mt-5 flex rounded-gm-md bg-surface-sunken">
                 <ProfileStat icon={Flame} value={compact(fit?.current_streak ?? 0)} label="Streak" />
-                <ProfileStat icon={Star} value={compact(fit?.total_points ?? 0)} label="Points" />
                 <ProfileStat icon={Activity} value={compact(fit?.total_check_ins ?? 0)} label="Sessions" />
-                <ProfileStat icon={Wallet} value={inr(wallet.data?.wallet?.balance_inr ?? 0)} label="Wallet" success to="/app/wallet-transactions" />
               </div>
             ) : null}
           </Card>
@@ -403,11 +395,9 @@ export default function Profile() {
             <>
               <Group label="Fitness tools">
                 <ListItem icon={QrCode} title="Fitness QR & share" subtitle="Show your FitCard QR" onClick={() => setQrOpen(true)} />
-                <ListItem icon={Camera} title="Social card" subtitle="Your public FitCard and posts" to="?social=true&socialTab=profile" />
               </Group>
-              <Group label="Membership & wallet">
+              <Group label="Membership">
                 <ListItem icon={CreditCard} title="My memberships" to="/app/memberships" />
-                <ListItem icon={Wallet} title="Wallet transactions" to="/app/wallet-transactions" />
                 <ListItem
                   icon={MapPin}
                   title="Home location"
