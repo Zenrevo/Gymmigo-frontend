@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useGym } from '../../../context/GymContext';
+import { useAuth } from '../../../context/AuthContext';
+import { PayoutCard } from '../../../payments/PayoutCard';
 import { Settings, MapPin, Building, Loader2, Image as ImageIcon, Map as MapIcon } from 'lucide-react';
 import ImageUpload from '../../../components/ImageUpload';
 import MapPickerModal from '../../../components/MapPickerModal';
@@ -9,6 +11,7 @@ import { getGoogleMapsUrl } from '../../../utils/navigation';
 
 const SettingsTab = () => {
   const { gym, refetch, gymId } = useGym();
+  const { user } = useAuth();
   const { showNotification } = useNotification();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -305,6 +308,7 @@ const SettingsTab = () => {
           setIsMapOpen(false);
         }}
       />
+      {gymId ? <PayoutCard gymId={gymId} canEdit={user?.active_role !== 'gym_manager'} /> : null}
     </div>
   );
 };

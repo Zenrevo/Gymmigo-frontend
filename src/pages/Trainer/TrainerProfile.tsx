@@ -4,6 +4,7 @@ import { Award, Building2, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import ImageUpload from '../../components/ImageUpload';
 import { Avatar, Badge, Button, Card, Chip, EmptyState, ErrorState, IconButton, PageHeader, SectionHeader, Sheet, Skeleton, Text, TextArea, TextField, Toggle, confirmDialog } from '../../components/kit';
 import { profileApi } from '../../api/profile';
+import { PayoutCard } from '../../payments/PayoutCard';
 import { inr, trainer, type Invitation } from './api';
 import { VerificationBanner, VerifiedTag } from './shared';
 import { trainerKey, useTrainerAction } from './hooks';
@@ -33,6 +34,7 @@ export default function TrainerProfile() {
         <>
           <AboutCard p={p} bio={String((me.data as Record<string, unknown> | undefined)?.bio ?? '')} status={status} />
           <WaysCard p={p} />
+          <PayoutCard />
           <Certifications />
           <Gallery />
           <Invitations />

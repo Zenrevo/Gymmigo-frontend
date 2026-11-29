@@ -55,6 +55,8 @@ const GalleryTab = lazy(() => import('./pages/Dashboard/gym-tabs/GalleryTab'));
 const ReviewsTab = lazy(() => import('./pages/Dashboard/gym-tabs/ReviewsTab'));
 const SettingsTab = lazy(() => import('./pages/Dashboard/gym-tabs/SettingsTab'));
 const NotificationsPage = lazy(() => import('./pages/Notifications/NotificationsPage'));
+const PaymentStatusPage = lazy(() => import('./pages/Payments/PaymentStatusPage'));
+const PayInvoicePage = lazy(() => import('./pages/Payments/PayInvoicePage'));
 const TrainerBookings = lazy(() => import('./pages/Trainer/TrainerBookings'));
 const TrainerSchedule = lazy(() => import('./pages/Trainer/TrainerSchedule'));
 const TrainerPackages = lazy(() => import('./pages/Trainer/TrainerPackages'));
@@ -118,6 +120,8 @@ const AppRoutes = () => (
     <Route path="/clubs/*" element={<Navigate to="/" replace />} />
     <Route path="/fitcard/:inviteCode" element={<PublicFitCard />} />
     <Route path="/fitness-card/:cardCode" element={<PublicFitCard />} />
+    <Route path="/payments/:orderId" element={<PaymentStatusPage />} />
+    <Route path="/pay/:token" element={<PayInvoicePage />} />
 
     <Route path="/register-role" element={<RegisterRoleRedirect />} />
     <Route path="/onboarding" element={<Navigate to="/onboarding/role" replace />} />

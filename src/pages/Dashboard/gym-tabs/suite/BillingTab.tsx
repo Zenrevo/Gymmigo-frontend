@@ -116,9 +116,11 @@ export function InvoiceSheet({ gymId, invoiceId, onClose, onChanged }: { gymId: 
     }
   };
   const copy = async () => {
-    if (!inv?.share_url) return;
-    await navigator.clipboard?.writeText(inv.share_url).catch(() => undefined);
-    toast({ tone: 'success', title: 'Invoice link copied' });
+    const link = inv?.balance_due && inv.pay_url ? inv.pay_url : inv?.share_url;
+    if (!link) return;
+    await navigator.clipboard?.writeText(link).catch(() => undefined);
+    toast({ tone: 'success', title: inv?.balance_due && inv.pay_url ? 'Pay link copied' : 'Invoice link copied',
+      message: inv?.balance_due && inv.pay_url ? 'The member can see the invoice and pay online (if your payout details are set up).' : undefined });
   };
   return (
     <Sheet open onClose={onClose} eyebrow="Invoice" title={inv?.invoice_number ?? 'Invoice'}
@@ -145,7 +147,7 @@ export function InvoiceSheet({ gymId, invoiceId, onClose, onChanged }: { gymId: 
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            {inv.share_url ? <Button size="sm" variant="secondary" icon={Share2} onClick={copy}>Copy link</Button> : null}
+            {inv.share_url ? <Button size="sm" variant="secondary" icon={Share2} onClick={copy}>{inv.balance_due && inv.pay_url ? 'Copy pay link' : 'Copy link'}</Button> : null}
             {inv.share_url ? <Button size="sm" variant="secondary" icon={FileText} href={inv.share_url} target="_blank">PDF</Button> : null}
           </div>
           {open ? (

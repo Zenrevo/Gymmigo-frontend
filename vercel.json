@@ -21,7 +21,9 @@
     { "source": "/welcome", "destination": "/app.html" },
     { "source": "/register-role", "destination": "/app.html" },
     { "source": "/fitcard/:path*", "destination": "/app.html" },
-    { "source": "/fitness-card/:path*", "destination": "/app.html" }
+    { "source": "/fitness-card/:path*", "destination": "/app.html" },
+    { "source": "/payments/:path*", "destination": "/app.html" },
+    { "source": "/pay/:path*", "destination": "/app.html" }
   ],
   "headers": [
     {
