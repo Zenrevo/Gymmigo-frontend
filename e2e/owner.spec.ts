@@ -52,7 +52,7 @@ async function signInAsNewOwner(page: Page) {
   await page.getByRole('button', { name: /Done|Continue/ }).click();
 }
 
-const SECTIONS = ['Members', 'Billing', 'POS', 'Finance', 'Reminders', 'Analytics', 'Trainers', 'Plans', 'Schedule', 'Stats', 'Clubs', 'Leads', 'Team', 'Reviews', 'Gallery', 'Equipment', 'Amenities', 'Settings'];
+const SECTIONS = ['Members', 'Billing', 'POS', 'Finance', 'Reminders', 'Analytics', 'Trainers', 'Plans', 'Schedule', 'Stats', 'Leads', 'Team', 'Reviews', 'Gallery', 'Equipment', 'Amenities', 'Settings'];
 const SHOTS = process.env.E2E_SHOTS;
 
 test('a new owner lists a gym, then every manage section renders', async ({ page }) => {
@@ -88,7 +88,7 @@ test('a new owner lists a gym, then every manage section renders', async ({ page
     await expect(page.getByText('Gym not found'), section).toHaveCount(0);
     await expect(page.getByText(/Something went wrong/i), section).toHaveCount(0);
     await page.waitForLoadState('networkidle');
-    if (section === 'Clubs') await expect(page.getByText('Monthly reward budget')).toBeVisible();
+    if (section === 'Analytics') await expect(page.getByText('Clubs', { exact: true })).toHaveCount(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/owner-${section.toLowerCase()}.png`, fullPage: true });
   }
   // Finance: products carry GST/HSN/stock; the invoice builder previews totals like the app.
@@ -115,14 +115,10 @@ test('a new owner lists a gym, then every manage section renders', async ({ page
   await page.waitForTimeout(400);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/owner-new-invoice.png`, fullPage: true });
   await page.keyboard.press('Escape');
-  // Clubs desk: claims list and Gym Coins on a bill.
+  // Clubs are gone: the old link lands on the gym dashboard, and the menu has no Clubs entry.
   await page.goto(`${base}/clubs`);
-  await expect(page.getByText('Claimed rewards')).toBeVisible();
-  await page.getByRole('button', { name: 'Use Gym Coins on a bill' }).click();
-  await expect(page.getByRole('dialog').getByLabel("Member's phone")).toBeVisible();
-  await page.waitForTimeout(400);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/owner-desk-coins.png`, fullPage: true });
-  await page.keyboard.press('Escape');
+  await page.waitForURL(new RegExp(`${base.split('/').pop()}$`));
+  await expect(page.getByRole('link', { name: 'Clubs', exact: true })).toHaveCount(0);
 
   // Notifications: bell for owners too, and the inbox page with settings.
   await page.getByRole('button', { name: /^Updates|Notifications/ }).first().click();

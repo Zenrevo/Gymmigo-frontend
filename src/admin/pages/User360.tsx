@@ -13,7 +13,6 @@ import { EditAll } from '../EditAll';
 import { RecentChanges } from '../RecentChanges';
 import { AiPanel, TrainerPanel, type TrainerBlock } from './MemberPanels';
 import { ActivityList } from './ApiActivity';
-import { ClubsMemberPanel } from './ClubsPanels';
 
 type Row = Record<string, unknown>;
 type U360 = {
@@ -27,13 +26,13 @@ type U360 = {
   };
   fitness: { health: Row[]; run_months: { month: string; runs: number; km: number }[]; run_totals: { runs: number; km: number; hours: number; kcal: number }; checkin_weeks: { week: string; count: number }[] };
   memberships: { id: string; gym_id: string; gym: string; plan: string | null; status: string; payment_status: string; amount: number; start: string | null; end: string | null; check_ins: number | null }[];
-  trainer_bookings: Row[]; wallet: Row | null; wallet_transactions: Row[]; clubs: Row[];
+  trainer_bookings: Row[]; wallet: Row | null; wallet_transactions: Row[];
   ai: { runs: number; tokens: number; last_at: string | null; rated_unhelpful: number; chat_messages: number; last_chat_at: string | null };
   ai_control: Row | null; ai_programs: Row[]; ai_recommendations: Row[]; ai_memories: Row[]; trainer: TrainerBlock | null;
   social: { following: number | null; followers: number | null };
   footprint: { table: string; column: string; group: string; count: number; last_at: string | null }[];
 };
-type Tab = 'overview' | 'location' | 'fitness' | 'money' | 'trainer' | 'ai' | 'clubs' | 'activity' | 'all';
+type Tab = 'overview' | 'location' | 'fitness' | 'money' | 'trainer' | 'ai' | 'activity' | 'all';
 
 const ago = (iso?: string | null) => {
   if (!iso) return 'never';
@@ -94,7 +93,7 @@ export default function User360() {
       <SegmentedControl aria-label="Section" value={tab} onChange={setTab} className="mb-4" options={[
         { value: 'overview', label: 'Overview' }, { value: 'location', label: 'Location' }, { value: 'fitness', label: 'Fitness' },
         { value: 'money', label: 'Gyms & money' }, ...(d.trainer ? [{ value: 'trainer' as Tab, label: (d.user.roles as string[]).includes('trainer') ? 'Trainer' : 'Trainer (role removed)' }] : []),
-        { value: 'ai', label: 'Migo AI' }, ...(can('clubs.manage') ? [{ value: 'clubs' as Tab, label: 'Clubs' }] : []), ...(can('audit.view') ? [{ value: 'activity' as Tab, label: 'API activity' }] : []), { value: 'all', label: 'All data' },
+        { value: 'ai', label: 'Migo AI' }, ...(can('audit.view') ? [{ value: 'activity' as Tab, label: 'API activity' }] : []), { value: 'all', label: 'All data' },
       ]} />
 
       {tab === 'overview' ? (
@@ -260,12 +259,6 @@ export default function User360() {
                 </Field>
               ))}
             </Card>
-            <Card>
-              <Text variant="subtitle" className="mb-2">Clubs</Text>
-              {d.clubs.length ? d.clubs.map(c => (
-                <Field key={String(c.id)} label={c.is_active ? 'Active' : 'Left'}>{show(c.club_name ?? c.club_code)} · joined {when(c.joined_at as string, false)}</Field>
-              )) : <Text tone="muted">Not in any club.</Text>}
-            </Card>
           </div>
         </div>
       ) : null}
@@ -276,7 +269,6 @@ export default function User360() {
           memorySummary: (d.fitness_profile?.ai_memory_summary as string | null) ?? null, stats: d.ai }} />
       ) : null}
 
-      {tab === 'clubs' ? <ClubsMemberPanel uid={id!} /> : null}
       {tab === 'activity' ? <ActivityList actorId={id!} compact /> : null}
 
       {tab === 'all' ? (

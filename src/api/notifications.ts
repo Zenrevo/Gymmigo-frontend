@@ -17,7 +17,7 @@ export const inbox = {
 };
 
 const OWNER_TAB: Record<string, string> = {
-  OwnerBilling: 'billing', OwnerPos: 'pos', OwnerClubRewards: 'clubs', OwnerTrainers: 'trainers', OwnerMembers: 'members',
+  OwnerBilling: 'billing', OwnerPos: 'pos', OwnerTrainers: 'trainers', OwnerMembers: 'members',
   OwnerReminders: 'reminders', OwnerAnalytics: 'analytics',
 };
 
@@ -32,7 +32,6 @@ export function webRouteFor(n: Pick<InboxItem, 'type' | 'data'>, role?: string |
   if (['member_applied', 'new_member', 'member_cancelled'].includes(t)) return owner && gym ? `/app/gym-owner/gyms/${gym}/members` : null;
   if (t === 'gym_digest') return owner && gym ? `/app/gym-owner/gyms/${gym}/billing` : null;
   if (t.startsWith('session_') || t.startsWith('booking_') || t === 'new_booking_trainer') return s('session_id') ? `/app/sessions/${s('session_id')}` : null;
-  if (['coins_earned', 'coins_used', 'reward_claimed', 'reward_redeemed', 'clubs', 'club_level_up'].includes(t)) return '/app/clubs';
   if (t.startsWith('membership_') || t.startsWith('gym_') || ['payment_received', 'invoice_created', 'pos_receipt', 'refund'].includes(t)) {
     return s('share_url') && t === 'invoice_created' ? s('share_url')! : '/app/memberships';
   }

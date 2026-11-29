@@ -13,7 +13,7 @@ import { useAdmin } from '../useAdmin';
 type Entry = { id: number; created_at: string; actor: string | null; action: string; target_type: string | null; target_id: string | null; summary: string | null; details: Record<string, unknown> | null; ip_address: string | null; entry_hash: string };
 type Chain = { valid: boolean; checked: number; broken_at_id: number | null; head?: string };
 
-const ACTIONS = ['', 'auth', 'user', 'verification', 'gym', 'trainer', 'membership', 'booking', 'review', 'club', 'setting', 'admin'];
+const ACTIONS = ['', 'auth', 'user', 'verification', 'gym', 'trainer', 'membership', 'booking', 'review', 'setting', 'admin'];
 
 export default function AuditLog() {
   const [actorInput, setActorInput] = useState('');

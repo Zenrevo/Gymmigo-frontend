@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { MapPin, QrCode, Sparkles, type LucideIcon } from 'lucide-react';
-import heroImage from '../../assets/clubs/premium-club-hero.jpg';
+import heroImage from '../../assets/brand/premium-hero.jpg';
 import BrandLogo from '../../components/BrandLogo';
 import { Button } from '../../components/kit';
 import { cn } from '../../components/kit/cn';
@@ -12,7 +12,7 @@ type Slide = { eyebrow: string; title: string; body: string; icon: LucideIcon };
 /** Same three promises as the app's Welcome carousel. */
 const SLIDES: Slide[] = [
   { eyebrow: 'Find · Compare · Join', title: 'Every gym near you, one tap away.', body: 'Compare plans, live crowd and reviews, then join in minutes.', icon: MapPin },
-  { eyebrow: 'Scan · Train · Level up', title: 'Check in with a scan. Keep the streak.', body: 'Scan your gym’s QR, log the session and unlock Club rewards as you show up.', icon: QrCode },
+  { eyebrow: 'Scan · Train · Level up', title: 'Check in with a scan. Keep the streak.', body: 'Scan your gym’s QR, log the session and watch your streak grow.', icon: QrCode },
   { eyebrow: 'Migo AI coach', title: 'A plan that adapts to your week.', body: 'Migo builds workouts and meals around your goal, schedule and recovery.', icon: Sparkles },
 ];
 

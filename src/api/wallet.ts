@@ -1,5 +1,5 @@
 import api from '../utils/api';
-import type { LoyaltyWallet, WalletTransaction } from '../types/clubs';
+import type { LoyaltyWallet, WalletTransaction } from '../types/wallet';
 
 export const emptyWallet = (): LoyaltyWallet => ({
   id: '',

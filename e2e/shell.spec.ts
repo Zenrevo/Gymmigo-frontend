@@ -28,7 +28,7 @@ test('theme switch applies to the whole shell and persists across reloads', asyn
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.keyboard.press('Escape');
 
-  for (const path of ['/app/dashboard', '/app/clubs', '/app/profile']) {
+  for (const path of ['/app/dashboard', '/app/notifications', '/app/profile']) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     // No subtree may force the page dark any more.

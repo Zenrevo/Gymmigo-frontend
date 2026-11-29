@@ -19,8 +19,8 @@ const META: Record<RolePage['slug'], { title: string; description: string }> = {
     description: 'Find gyms near you, check in with QR, follow plans you approve and run with friends. Free for members.',
   },
   'gym-owners': {
-    title: 'Gymmigo for gym owners: memberships, check-ins and clubs',
-    description: 'Run memberships, QR check-ins, invoices, staff and a loyalty ladder for one gym or several, from your phone.',
+    title: 'Gymmigo for gym owners: memberships, check-ins and billing',
+    description: 'Run memberships, QR check-ins, GST invoices, reminders, a desk POS and staff for one gym or several, from your phone.',
   },
   trainers: {
     title: 'Gymmigo for trainers: packages, bookings and sessions',

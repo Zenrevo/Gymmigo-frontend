@@ -10,16 +10,15 @@ import { InvoiceSheet } from './BillingTab';
 import { Row } from './Row';
 import { RANGES, toBars } from './shared';
 
-type Tab = 'overview' | 'attendance' | 'payments' | 'club' | 'training' | 'pt' | 'timeline' | 'notes';
+type Tab = 'overview' | 'attendance' | 'payments' | 'training' | 'pt' | 'timeline' | 'notes';
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'overview', label: 'Overview' }, { value: 'attendance', label: 'Attendance' }, { value: 'payments', label: 'Payments' }, { value: 'club', label: 'Club' },
+  { value: 'overview', label: 'Overview' }, { value: 'attendance', label: 'Attendance' }, { value: 'payments', label: 'Payments' },
   { value: 'training', label: 'Training' }, { value: 'pt', label: 'PT' }, { value: 'timeline', label: 'Activity' }, { value: 'notes', label: 'Notes' },
 ];
-const DIM: Record<string, string> = { C: 'Consistency', P: 'Progress', H: 'Health', B: 'Body', R: 'Reliability', E: 'Engagement' };
 const d = (s?: string | null, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) => (s ? new Date(s).toLocaleDateString('en-IN', o) : '—');
 const hour = (h: number | null) => (h == null ? '—' : `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`);
 
-/** One member at this gym: KPIs, attendance, payments, club, PT, training (if shared), activity and staff notes. */
+/** One member at this gym: KPIs, attendance, payments, PT, training (if shared), activity and staff notes. */
 export default function MemberAnalyticsPage() {
   const { gymId } = useGym();
   const { userId = '' } = useParams();
@@ -43,7 +42,7 @@ export default function MemberAnalyticsPage() {
             <Avatar name={a.member.name} src={a.member.avatar_url} size={64} />
             <div className="min-w-0 flex-1">
               <Text variant="h1">{a.member.name ?? 'Member'}</Text>
-              <Text variant="footnote" tone="subtle">Member since {d(a.member.member_since, { month: 'short', year: 'numeric' })} · {a.club.level_name} · {a.member.phone}</Text>
+              <Text variant="footnote" tone="subtle">Member since {d(a.member.member_since, { month: 'short', year: 'numeric' })} · {a.member.phone}</Text>
             </div>
             {a.member.phone ? <IconButton icon={Phone} label="Call" onClick={() => window.open(`tel:${a.member.phone}`)} /> : null}
             {a.member.phone ? <IconButton icon={MessageCircle} label="WhatsApp" onClick={() => window.open(`https://wa.me/${(a.member.phone ?? '').replace(/\D/g, '').slice(-10).replace(/^/, '91')}`, '_blank')} /> : null}
@@ -53,7 +52,6 @@ export default function MemberAnalyticsPage() {
           {tab === 'overview' ? <Overview a={a} onRemind={remind} />
             : tab === 'attendance' ? <Attendance a={a} />
             : tab === 'payments' ? <Payments a={a} onOpen={setInvoice} onRemind={() => remind('dues')} />
-            : tab === 'club' ? <Club a={a} />
             : tab === 'training' ? <Training a={a} />
             : tab === 'pt' ? <Pt a={a} to={`${base}/trainers?tab=pt&assign=${userId}&name=${encodeURIComponent(a.member.name ?? '')}`} />
             : tab === 'timeline' ? <Timeline gymId={gymId} userId={userId} />
@@ -79,7 +77,6 @@ function Overview({ a, onRemind }: { a: MemberAnalytics; onRemind: (k: 'dues' | 
         <Card padding="lg">
           <Row label="Usually comes at" value={hour(k.preferred_hour)} />
           <Row label="Average visit" value={k.avg_minutes ? `${k.avg_minutes} min` : '—'} />
-          <Row label="Club level" value={`${a.club.level_name} · ${a.club.active_cp.toLocaleString('en-IN')} CP`} />
           <Row label="Personal training" value={a.pt.find(p => p.status === 'confirmed') ? `${a.pt.find(p => p.status === 'confirmed')!.sessions_left} sessions left` : 'none'} />
         </Card>
         <Card padding="lg">
@@ -126,29 +123,6 @@ function Payments({ a, onOpen, onRemind }: { a: MemberAnalytics; onOpen: (id: st
           </button>
         )) : <Text variant="caption" tone="subtle">No invoices yet.</Text>}
       </Card>
-    </div>
-  );
-}
-
-function Club({ a }: { a: MemberAnalytics }) {
-  const c = a.club;
-  const dims = Object.entries(c.dimensions ?? {}).map(([k, v]) => ({ k, score: typeof v === 'number' ? v : (v as { score?: number | null })?.score ?? 0 }));
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="grid grid-cols-2 gap-3">
-        <StatTile label={c.level_name} value={c.active_cp.toLocaleString('en-IN')} unit="CP" caption={`${c.lifetime_cp.toLocaleString('en-IN')} lifetime`} emphasis />
-        <StatTile label="Performance index" value={c.gcpi != null ? Math.round(c.gcpi) : '—'} caption={`${c.multiplier}× ${c.multiplier_label ?? ''}`} />
-      </div>
-      {dims.length ? <Card padding="lg"><BarChart bars={dims.map(x => ({ label: x.k, value: Math.round(x.score ?? 0), caption: DIM[x.k] }))} height={100} ariaLabel="Performance index dimensions" />
-        <Text variant="caption" tone="subtle">{dims.map(x => `${x.k} ${DIM[x.k] ?? ''}`).join(' · ')}</Text></Card> : null}
-      <Card padding="lg">
-        <Row label="Missions done" value={`${c.missions_done} of ${c.missions_issued}`} />
-        <Row label="Weekly streak" value={`${c.streak_weeks} weeks`} />
-        <Row label="Review" value={c.review_status ?? '—'} />
-        <Row label="Engagement stage" value={c.retention_stage ?? '—'} />
-        <Row label="Gym Coins" value={c.coins} />
-      </Card>
-      {c.claims.length ? <Card padding="lg"><Text variant="title">Reward claims</Text>{c.claims.map(x => <Row key={x.code} label={`${x.code} · ${d(x.at)}`} value={x.status} />)}</Card> : null}
     </div>
   );
 }

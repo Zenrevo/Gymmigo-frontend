@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Minus, Package, Plus, ShoppingCart, X } from 'lucide-react';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, PageHeader, SegmentedControl, Sheet, Skeleton, StatTile, Text, TextField, useToast } from '../../../../components/kit';
 import { useGym } from '../../../../context/GymContext';
-import { coinCap, inr, ownerSuite, type Invoice, type PayMethod, type PosMember, type Product, type Totals } from '../../../../api/ownerSuite';
+import { inr, ownerSuite, type Invoice, type PayMethod, type PosMember, type Product, type Totals } from '../../../../api/ownerSuite';
 import { getApiErrorMessage } from '../../../../utils/api';
 import { Row } from './Row';
 import { PAY } from './shared';
@@ -11,7 +11,7 @@ import { ProductSheet } from './ProductSheet';
 
 const digits = (v: string) => v.replace(/\D/g, '');
 
-/** Desk POS: sell (GST, coins, payment method), products with stock, today's sales. */
+/** Desk POS: sell (GST, payment method), products with stock, today's sales. */
 export default function PosTab() {
   const { gymId } = useGym();
   const qc = useQueryClient();
@@ -38,7 +38,6 @@ function Sell({ gymId, products, onSold }: { gymId: string; products: Product[];
   const [member, setMember] = useState<PosMember | null>(null);
   const [walkIn, setWalkIn] = useState('');
   const [discount, setDiscount] = useState('');
-  const [coins, setCoins] = useState('');
   const [method, setMethod] = useState<PayMethod>('cash');
   const [totals, setTotals] = useState<Totals | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,9 +57,6 @@ function Sell({ gymId, products, onSold }: { gymId: string; products: Product[];
     return () => clearTimeout(t);
   }, [lines, discount, gymId]);
   const total = totals?.total ?? lines.reduce((n, l) => n + l.n * l.p.price, 0) - (Number(discount) || 0);
-  const maxCoins = member ? coinCap(total, member.coins, member.coin_cap_pct) : 0;
-  const coinAmt = Math.min(Number(coins) || 0, maxCoins);
-  const toPay = Math.max(0, total - coinAmt);
   const find = async () => {
     try { setMember(await ownerSuite.posMember(gymId, digits(phone))); } catch (e) { toast({ tone: 'danger', title: 'Member not found', message: getApiErrorMessage(e) }); }
   };
@@ -68,8 +64,8 @@ function Sell({ gymId, products, onSold }: { gymId: string; products: Product[];
     setBusy(true);
     try {
       const inv = await ownerSuite.sale(gymId, { lines: lines.map(l => ({ product_id: l.p.id, quantity: l.n })), member_id: member?.user_id, customer_name: member ? undefined : walkIn.trim() || undefined,
-        discount: Number(discount) || undefined, coins: coinAmt || undefined, payments: toPay ? [{ method, amount: toPay }] : [] });
-      setReceipt(inv); setCart({}); setDiscount(''); setCoins(''); setMember(null); setPhone(''); setWalkIn('');
+        discount: Number(discount) || undefined, payments: total ? [{ method, amount: total }] : [] });
+      setReceipt(inv); setCart({}); setDiscount(''); setMember(null); setPhone(''); setWalkIn('');
       onSold();
     } catch (e) {
       toast({ tone: 'danger', title: 'Sale not recorded', message: getApiErrorMessage(e) });
@@ -107,10 +103,9 @@ function Sell({ gymId, products, onSold }: { gymId: string; products: Product[];
         {member ? (
           <Card variant="sunken" padding="md">
             <div className="flex items-start justify-between gap-2">
-              <div><Text variant="bodyStrong">{member.name ?? member.phone}</Text><Text variant="caption" tone="subtle">{member.coins} Gym Coins · up to {maxCoins} on this bill</Text></div>
+              <div><Text variant="bodyStrong">{member.name ?? member.phone}</Text><Text variant="caption" tone="subtle">{member.phone} · receipt goes to their inbox</Text></div>
               <IconButton icon={X} label="Remove member" onClick={() => setMember(null)} />
             </div>
-            {member.coins ? <TextField label="Use coins" inputMode="numeric" value={coins} onChange={e => setCoins(digits(e.target.value))} error={Number(coins) > maxCoins ? `Up to ${maxCoins} coins on this bill` : undefined} /> : null}
           </Card>
         ) : (
           <div className="flex items-end gap-2">
@@ -123,18 +118,15 @@ function Sell({ gymId, products, onSold }: { gymId: string; products: Product[];
         <div>
           {totals?.tax ? <Row label="GST" value={inr(totals.tax)} /> : null}
           <Row label="Total" value={inr(total)} strong />
-          {coinAmt ? <Row label="Gym Coins" value={`− ${inr(coinAmt)}`} tone="success" /> : null}
-          <Row label="To pay" value={inr(toPay)} strong />
         </div>
         <div className="flex flex-wrap gap-2">{PAY.map(p => <Chip key={p.value} label={p.label} selected={method === p.value} onClick={() => setMethod(p.value)} />)}</div>
-        <Button fullWidth icon={ShoppingCart} loading={busy} disabled={!lines.length || Number(coins) > maxCoins} onClick={charge}>Charge {inr(toPay)}</Button>
+        <Button fullWidth icon={ShoppingCart} loading={busy} disabled={!lines.length} onClick={charge}>Charge {inr(total)}</Button>
       </Card>
       {receipt ? (
         <Sheet open onClose={() => setReceipt(null)} eyebrow="Sale recorded" title={receipt.invoice_number}
           footer={receipt.share_url ? <Button fullWidth href={receipt.share_url} target="_blank">Open receipt</Button> : undefined}>
           {receipt.items.map((it, i) => <Row key={i} label={`${it.description} × ${it.quantity}`} value={inr(it.amount)} />)}
           {receipt.tax_amount ? <Row label="GST" value={inr(receipt.tax_amount)} /> : null}
-          {receipt.coins_applied ? <Row label="Gym Coins" value={`− ${inr(receipt.coins_applied)}`} /> : null}
           <Row label="Total" value={inr(receipt.total_amount)} strong />
         </Sheet>
       ) : null}

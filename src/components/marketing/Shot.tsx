@@ -13,11 +13,9 @@ export type ShotName =
   | 'run-club'
   | 'gym-profile'
   | 'fitcard'
-  | 'clubs'
   | 'migo-chat'
   | 'owner-home'
   | 'owner-members'
-  | 'owner-clubs'
   | 'trainer-home'
   | 'trainer-packages'
   | 'checkout';

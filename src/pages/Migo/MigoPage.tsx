@@ -16,7 +16,7 @@ type Tab = 'chat' | 'plans';
 const SHORTCUTS = [
   { label: 'Generate workout', icon: Dumbbell, prompt: "Generate today's workout on basis of my previous sessions or fitness profile." },
   { label: 'Fuel plan', icon: Apple, prompt: 'Suggest a personalized meal plan and diet advice for my fitness goals.' },
-  { label: 'Clubs & rewards', icon: Trophy, prompt: 'How do Gymmigo Clubs, the FitCard, and earning badge rewards work?' },
+  { label: 'Recovery check', icon: Trophy, prompt: 'Based on my recent sessions, how recovered am I and what should I train today?' },
   { label: 'Form guide', icon: Sparkles, prompt: 'How do I perform a perfect barbell squat and Romanian deadlift (RDL) with correct form?' },
 ];
 
@@ -190,7 +190,7 @@ function CoachChat() {
             </Text>
             <Text variant="display">Hey {firstName}!</Text>
             <Text tone="muted" className="max-w-lg">
-              Ask about workouts, food, form or your clubs. Migo knows your profile and history. Tap a quick consultation above to start.
+              Ask about workouts, food, form or recovery. Migo knows your profile and history. Tap a quick consultation above to start.
             </Text>
           </div>
         ) : (

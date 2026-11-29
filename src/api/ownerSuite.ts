@@ -1,11 +1,11 @@
 import api from '../utils/api';
 
-/** Gym owner suite: billing, reminders, POS, club budget, trainers & PT, analytics (/gym-owner/gyms/{id}/…). */
+/** Gym owner suite: billing, reminders, POS, trainers & PT, analytics (/gym-owner/gyms/{id}/…). */
 export type PayMethod = 'cash' | 'upi' | 'card' | 'bank';
 export type Invoice = {
   id: string; invoice_number: string; member_id: string | null; member_name: string | null; status: string; created_at: string | null; due_date: string | null;
   amount: number; subtotal: number; discount_amount: number; tax_amount: number; cgst: number; sgst: number; igst: number; gst_rate: number | null; gstin: string | null;
-  total_amount: number; amount_paid: number; balance_due: number; coins_applied: number; source: string; customer_name: string | null; payment_method: string | null;
+  total_amount: number; amount_paid: number; balance_due: number; source: string; customer_name: string | null; payment_method: string | null;
   items: { description: string; quantity: number; rate: number; amount: number; gst_rate?: number | null; hsn?: string | null }[];
   payments?: { id: string; amount: number; method: string; reference: string | null; paid_at: string | null }[];
   share_url?: string | null;
@@ -59,13 +59,12 @@ export type ReminderSettings = {
 };
 export type ReminderLogRow = { id: string; kind: string; member: string | null; user_id: string | null; title: string | null; body: string | null; channels: string[]; status: string; at: string | null };
 
-export type PosMember = { user_id: string; name: string | null; phone: string; coins: number; coin_cap_pct: number };
+export type PosMember = { user_id: string; name: string | null; phone: string };
 export type SaleBody = {
   lines: { product_id: string; quantity: number }[];
   member_id?: string;
   customer_name?: string;
   discount?: number;
-  coins?: number;
   payments?: { method: PayMethod; amount: number; reference?: string }[];
 };
 export type DayReport = {
@@ -76,43 +75,6 @@ export type DayReport = {
   by_method: Record<string, number>;
   top_items: { name: string; qty: number; amount: number }[];
   invoices: { id: string; invoice_number: string; total: number; status: string; customer: string | null; member_id: string | null; items: number; at: string | null }[];
-};
-
-export type ClubProgram = {
-  gym_id: string;
-  monthly_reward_budget_inr: number | null;
-  budget_alerts: number[];
-  no_cash_cost_only: boolean;
-  gym_coins_enabled: boolean;
-  owner_locked: boolean;
-  template_limits: { cashback_pct: Record<string, number>; coin_ceilings: Record<string, number>; coin_invoice_cap_pct: number };
-};
-export type PlannedReward = {
-  min_level: number;
-  name: string;
-  reward_type: string;
-  discount_pct: number | null;
-  est_cost_inr: number;
-  member_value_inr: number | null;
-  eligible_members: number;
-  expected_claims: number;
-  expected_cost_inr: number;
-  monthly_budget_inr: number | null;
-  quantity_per_month: number | null;
-  planned_cost_inr: number;
-  example?: string;
-};
-export type RewardPlan = {
-  budget_inr: number;
-  expected_cost_inr: number;
-  planned_cost_inr: number;
-  fits: boolean;
-  scaled_to_pct: number;
-  uptake_assumed_pct: number;
-  avg_plan_price_inr: number;
-  members_counted: number;
-  rewards: PlannedReward[];
-  created?: number;
 };
 
 export type GymTrainer = {
@@ -169,7 +131,6 @@ export type GymAnalytics = {
   revenue: { collected: number; by_source: Record<string, number>; series: Point[]; dues: number; overdue: number; expenses: number; profit: number };
   members: { active: number; new: number; renewals: number; churned: number; churn_rate_pct: number | null; cohorts: { month: string; joined: number; still_active: number; retention_pct: number | null }[] };
   attendance: { check_ins: number; unique_visitors: number; avg_visits_per_active: number | null; avg_minutes: number | null; series: Point[]; by_hour: { hour: number; value: number }[]; by_weekday: { day: string; value: number }[] };
-  clubs: { members_by_level: { level: number; members: number }[]; avg_gcpi: number | null; missions_issued: number; missions_done: number; mission_completion_pct: number | null };
   pt: { active_allocations: number; sessions_sold: number; sessions_used: number; utilisation_pct: number | null; sessions_in_range: number };
   top_products: { name: string; amount: number; qty: number }[];
 };
@@ -195,23 +156,6 @@ export type MemberAnalytics = {
   attendance: { series: Point[]; by_hour: { hour: number; value: number }[]; recent: { at: string; minutes: number | null }[] };
   memberships: { id: string; start: string | null; end: string | null; status: string; amount: number; payment_status: string; auto_renew: boolean }[];
   invoices: { id: string; invoice_number: string; date: string | null; total: number; paid: number; balance: number; status: string; source: string }[];
-  club: {
-    level: number;
-    level_name: string;
-    active_cp: number;
-    lifetime_cp: number;
-    gcpi: number | null;
-    dimensions: Record<string, { name?: string; score?: number | null } | number> | null;
-    multiplier: number;
-    multiplier_label: string | null;
-    streak_weeks: number;
-    review_status: string | null;
-    retention_stage: string | null;
-    missions_issued: number;
-    missions_done: number;
-    coins: number;
-    claims: { code: string; status: string; at: string | null }[];
-  };
   pt: PtAllocation[];
   training_shared: boolean;
   sharing_decided: boolean;
@@ -222,7 +166,7 @@ export type MemberAnalytics = {
     diet: { plans?: { date: string | null; title: string | null; followed: boolean; kcal?: number | null }[]; followed?: string | null } | null;
   };
 };
-export type TimelineEvent = { at: string; type: 'check_in' | 'payment' | 'invoice' | 'membership' | 'mission' | 'reminder' | 'note' | 'pt_session' | string; title: string; detail: string | null };
+export type TimelineEvent = { at: string; type: 'check_in' | 'payment' | 'invoice' | 'membership' | 'reminder' | 'note' | 'pt_session' | string; title: string; detail: string | null };
 export type MemberNote = { id: string; body: string; pinned: boolean; author: string | null; at: string | null };
 
 
@@ -253,10 +197,6 @@ export const ownerSuite = {
   sale: (id: string, body: SaleBody) => post<Invoice>(`${g(id)}/pos/sales`, body),
   sales: (id: string, day?: string) => get<DayReport>(`${g(id)}/pos/sales`, day ? { day } : undefined),
   stock: (id: string, pid: string, body: { delta: number; reason: 'purchase' | 'adjust' | 'return'; note?: string }) => post<{ stock_qty: number }>(`${g(id)}/products/${pid}/stock`, body),
-  program: (id: string) => get<ClubProgram>(`${g(id)}/clubs/program`),
-  saveProgram: (id: string, body: Partial<ClubProgram>) => patch<ClubProgram>(`${g(id)}/clubs/program`, body),
-  planRewards: (id: string, body: { budget_inr: number; apply?: boolean; overrides?: Record<string, unknown>[] }) => post<RewardPlan>(`${g(id)}/clubs/plan`, body),
-  deleteReward: (id: string, rid: string) => api.delete(`${g(id)}/clubs/rewards/${rid}`),
   trainers: (id: string) => get<GymTrainer[]>(`${g(id)}/trainers`),
   inviteTrainer: (id: string, body: { phone: string; commission_pct?: number; monthly_fee?: number; message?: string }) => post(`${g(id)}/trainers/invite`, body),
   updateTrainer: (id: string, aff: string, body: { commission_pct?: number; monthly_fee?: number; end?: boolean }) => patch(`${g(id)}/trainers/${aff}`, body),
@@ -279,5 +219,3 @@ export const ownerSuite = {
 
 /** ₹ with Indian grouping. */
 export const inr = (n: number | null | undefined) => `₹${Math.round(n ?? 0).toLocaleString('en-IN')}`;
-/** Most Gym Coins a bill can take: cap% of the total and never more than the balance. */
-export const coinCap = (total: number, balance: number, capPct: number) => Math.max(0, Math.min(balance, Math.floor((total * capPct) / 100)));

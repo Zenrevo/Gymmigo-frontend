@@ -78,10 +78,10 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       },
       {
         title: 'Check in, and the rest keeps itself.',
-        body: 'Scan the QR code at the desk. Your visits, streak and club progress update on their own.',
-        points: ['Your FitCard is a QR identity for every partner gym', 'Clubs unlock perks like renewal discounts as you show up', 'Rewards collect in your wallet'],
-        shot: 'clubs',
-        alt: 'Clubs screen showing Rhythm Club tier, streak and reward wallet',
+        body: 'Scan the QR code at the desk. Your visits and streak update on their own.',
+        points: ['Your FitCard is a QR identity for every partner gym', 'Bills, payments and receipts in one place', 'Invite a friend for a free trial with your FitCard link'],
+        shot: 'fitcard',
+        alt: 'FitCard with QR code, Fitness ID and visit streak',
       },
       {
         title: 'A coach that asks before it plans.',
@@ -105,7 +105,7 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       { title: 'Train and run', body: 'Follow your plan, log your days, join the Run Club.' },
     ],
     faqs: [
-      { question: 'Do I need a gym membership to use Gymmigo?', answer: 'No. Runs, the Run Club, Migo and plans work without one. A membership adds check-ins, clubs and gym rewards.' },
+      { question: 'Do I need a gym membership to use Gymmigo?', answer: 'No. Runs, the Run Club, Migo and plans work without one. A membership adds check-ins, bookings and your gym’s bills and reminders.' },
       { question: 'Can I book a personal trainer?', answer: 'Yes. Trainer profiles show packages and prices. You book a package and schedule sessions in the app.' },
       ...homeFaqs.slice(2, 4),
     ],
@@ -115,7 +115,7 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
     leadRole: 'owner',
     eyebrow: 'For gym owners',
     title: 'Run your gym from your phone, with the desk work done for you.',
-    lead: 'Memberships, check-ins, invoices, staff and a loyalty ladder your members can see. One account for one gym or several.',
+    lead: 'Memberships, check-ins, GST invoices, reminders, a desk POS and staff. One account for one gym or several.',
     primary: { label: 'List your gym', to: 'lead' },
     secondary: { label: 'See pricing', to: 'pricing' },
     hero: ['owner-home', 'owner-members'],
@@ -129,11 +129,11 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
         alt: 'Members screen with check-out, accept and renew actions',
       },
       {
-        title: 'A loyalty ladder members can actually see.',
-        body: 'Publish club tiers that unlock with check-ins. Members see their progress and perks in the app; you see referral leads and who is about to drop off.',
-        points: ['Set targets and perks per tier', 'FitCard sharing brings referral leads to your Leads tab', 'Spot members at risk before they stop coming'],
-        shot: 'owner-clubs',
-        alt: 'Club ladder with eight published tiers and their targets',
+        title: 'Dues collect themselves.',
+        body: 'GST invoices with part payments, automatic WhatsApp and push reminders before a membership ends and when a bill is overdue, and a desk POS with stock.',
+        points: ['Reminders on the days you choose', 'FitCard sharing brings referral leads to your Leads tab', 'Spot members at risk before they stop coming'],
+        shot: 'owner-members',
+        alt: 'Members screen with dues, renewals and reminders',
       },
       {
         title: 'Know how the month is going.',
@@ -147,7 +147,7 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       { title: 'List your gym', body: 'Add your location, passes, facilities, photos and hours.' },
       { title: 'Bring members in', body: 'Import from Excel, enrol manually, or accept applications.' },
       { title: 'Run the floor', body: 'QR check-ins, staff roles and daily occupancy.' },
-      { title: 'Keep them coming', body: 'Clubs, reviews and referral leads.' },
+      { title: 'Keep them coming', body: 'Reminders, reviews and referral leads.' },
     ],
     faqs: [
       { question: 'Can I import my existing members?', answer: 'Yes. Download the Excel template, fill it in and import it. You can export the full list any time.' },
@@ -207,19 +207,19 @@ export const pricingPlans = [
     audience: 'Gyms that want retention, finance and leads',
     price: 'Custom quote',
     featured: true,
-    features: ['Everything in Launch', 'Excel member import and export', 'Finance and products', 'Club ladder rewards', 'Referral lead tracking', 'Owner analytics'],
+    features: ['Everything in Launch', 'Excel member import and export', 'Finance and products', 'Automated reminders', 'Referral lead tracking', 'Owner analytics'],
   },
   {
     name: 'Network',
     audience: 'Multi-location operators and premium brands',
     price: 'Custom quote',
-    features: ['Everything in Growth', 'Multiple gyms under one account', 'Team and manager roles', 'Advanced reward setup', 'Priority support', 'Trainer and shop rollout help'],
+    features: ['Everything in Growth', 'Multiple gyms under one account', 'Team and manager roles', 'Branch-level analytics', 'Priority support', 'Trainer and shop rollout help'],
   },
 ];
 
 export const pricingFaqs: Faq[] = [
   { question: 'Why is there no price on the page?', answer: 'Gyms differ a lot in size, branches and what they want switched on. We would rather agree a fair monthly price on a short call than publish a number that fits nobody.' },
   { question: 'Do members pay anything to Gymmigo?', answer: 'No. Members use the app free. They pay your gym for the membership, at your front desk.' },
-  { question: 'Can we start small and add tools later?', answer: 'Yes. You can start with the listing, plans and QR check-in, and add finance, clubs or more branches when they need them.' },
+  { question: 'Can we start small and add tools later?', answer: 'Yes. You can start with the listing, plans and QR check-in, and add finance, reminders or more branches when they need them.' },
   { question: 'How long does setup take?', answer: 'Usually a day or two: your gym profile, plans and an Excel import of current members. We help over WhatsApp while you do it.' },
 ];

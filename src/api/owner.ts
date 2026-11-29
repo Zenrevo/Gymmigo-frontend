@@ -38,7 +38,8 @@ import type {
 export type ApiEnvelope<T> = { success: boolean; data: T; message?: string; error?: { code?: string; message?: string } };
 
 const gym = (gymId: string) => `/gym-owner/gyms/${gymId}`;
-const clubs = (gymId: string) => `/clubs/gyms/${gymId}`;
+/** FitCard API: referral leads and growth summary per gym. */
+const growth = (gymId: string) => `/fitcard/gyms/${gymId}`;
 
 /** The owner gym payload is `{ gym }` on some deployments and the gym itself on others. */
 export const pickOwnerGym = (payload: OwnerGymPayload | null | undefined): OwnerGym | undefined =>
@@ -144,19 +145,8 @@ export const ownerApi = {
   respondToReview: (reviewId: string, body: Record<string, unknown>) =>
     api.post<ApiEnvelope<unknown>>(`/memberships/reviews/${reviewId}/respond`, body),
 
-  /* Loyalty clubs (owner side) */
-  clubConfigs: (gymId: string) => api.get<ApiEnvelope<unknown>>(`${clubs(gymId)}/club-configs`),
-  publishClubConfigs: (gymId: string, body: Record<string, unknown>) => api.post<ApiEnvelope<unknown>>(`${clubs(gymId)}/club-configs/publish-batch`, body),
-  clubMemberships: (gymId: string) => api.get<ApiEnvelope<unknown>>(`${clubs(gymId)}/club-memberships`),
-  updateClubMembership: (gymId: string, id: string, body: Record<string, unknown>) =>
-    api.patch<ApiEnvelope<unknown>>(`${clubs(gymId)}/club-memberships/${id}`, body),
-  rewardClaims: (gymId: string, status = 'claimed') => api.get<ApiEnvelope<unknown>>(`${clubs(gymId)}/reward-claims`, { params: { status } }),
-  updateRewardClaim: (gymId: string, id: string, body: Record<string, unknown>) =>
-    api.patch<ApiEnvelope<unknown>>(`${clubs(gymId)}/reward-claims/${id}`, body),
-  transferRequests: (gymId: string, status = 'pending') => api.get<ApiEnvelope<unknown>>(`${clubs(gymId)}/transfer-requests`, { params: { status } }),
-  updateTransferRequest: (gymId: string, id: string, body: Record<string, unknown>) =>
-    api.patch<ApiEnvelope<unknown>>(`${clubs(gymId)}/transfer-requests/${id}`, body),
-  referralLeads: (gymId: string, params?: Record<string, unknown>) => api.get<ApiEnvelope<unknown>>(`${clubs(gymId)}/referral-leads`, { params }),
+  /* Referral leads */
+  referralLeads: (gymId: string, params?: Record<string, unknown>) => api.get<ApiEnvelope<unknown>>(`${growth(gymId)}/referral-leads`, { params }),
   updateReferralLead: (gymId: string, id: string, body: Record<string, unknown>) =>
-    api.patch<ApiEnvelope<unknown>>(`${clubs(gymId)}/referral-leads/${id}`, body),
+    api.patch<ApiEnvelope<unknown>>(`${growth(gymId)}/referral-leads/${id}`, body),
 };

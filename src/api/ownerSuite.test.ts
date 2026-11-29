@@ -8,15 +8,13 @@ const mock = vi.hoisted(() => ({
 }));
 vi.mock('../utils/api', () => ({ default: mock, getApiErrorMessage: (e: unknown) => String(e) }));
 
-import { coinCap, inr, ownerSuite } from './ownerSuite';
+import { inr, ownerSuite } from './ownerSuite';
 import { toBars } from '../pages/Dashboard/gym-tabs/suite/shared';
 
 describe('owner suite (web)', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  test('coin cap and rupee format', () => {
-    expect(coinCap(1000, 500, 20)).toBe(200);
-    expect(coinCap(999, 150, 20)).toBe(150);
+  test('rupee format', () => {
     expect(inr(123456)).toBe('₹1,23,456');
   });
 

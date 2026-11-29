@@ -3,20 +3,18 @@ import { QRCodeSVG } from 'qrcode.react';
 import { SignatureCard, Text } from '../kit';
 import { fitnessQrPayload } from './fitcard';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- /clubs/fitness-card/me is untyped */
+/* eslint-disable @typescript-eslint/no-explicit-any -- /fitcard/fitness-card/me is untyped */
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 
-/** The app's FitCard Pass: always-dark card with live QR, Fitness ID, tier and score. */
+/** The app's FitCard Pass: always-dark card with live QR and the Fitness ID. */
 export function FitCardPass({ card, name, code, gymName, onOpen, onShare }: { card: any; name?: string; code?: string | null; gymName?: string | null; onOpen?: () => void; onShare?: () => void }) {
-  const t = card?.fitcard ?? card?.fitness_card ?? null;
-  const tierLabel = (t?.tier_label ?? card?.tier_card?.tier_label ?? (t?.tier != null ? `Tier ${t.tier}` : null)) as string | null;
-  const score = (t?.fitness_score ?? card?.tier_card?.fitness_score ?? null) as number | null;
+  const views = (card?.fitness_card?.view_count ?? null) as number | null;
   const subtitle = [gymName ? `${gymName} access` : null, code ? 'Active' : 'Card pending'].filter(Boolean).join(' · ');
   const stats: [string, string, string][] = [
     ['Fitness ID', code ?? '—', 'flex-[1.5]'],
-    ['Tier', tierLabel ?? '—', 'flex-1'],
-    ['Score', score != null ? compact(score) : '—', 'flex-1'],
+    ['Status', code ? 'Active' : 'Pending', 'flex-1'],
+    ['Views', views != null ? compact(views) : '—', 'flex-1'],
   ];
   return (
     <SignatureCard padding="none">

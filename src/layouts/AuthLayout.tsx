@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, QrCode, Sparkles } from 'lucide-react';
-import heroImage from '../assets/clubs/premium-club-hero.jpg';
+import heroImage from '../assets/brand/premium-hero.jpg';
 import BrandLogo from '../components/BrandLogo';
 
 const POINTS = [

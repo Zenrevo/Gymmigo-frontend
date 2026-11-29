@@ -64,7 +64,7 @@ const ReferralLeadsTab = () => {
     setError('');
     try {
       const query = status === 'all' ? '' : `?status=${status}`;
-      const res = await api.get(`/clubs/gyms/${gymId}/referral-leads${query}`);
+      const res = await api.get(`/fitcard/gyms/${gymId}/referral-leads${query}`);
       const items = res.data?.data?.leads || [];
       setLeads(items);
       setNoteDrafts((current) => {
@@ -106,7 +106,7 @@ const ReferralLeadsTab = () => {
     setUpdatingId(lead.id);
     setError('');
     try {
-      const res = await api.patch(`/clubs/gyms/${gymId}/referral-leads/${lead.id}`, payload);
+      const res = await api.patch(`/fitcard/gyms/${gymId}/referral-leads/${lead.id}`, payload);
       const updated = res.data?.data?.lead;
       if (updated) {
         setLeads((items) => items.map((item) => (item.id === lead.id ? updated : item)));
@@ -156,7 +156,7 @@ const ReferralLeadsTab = () => {
             <div>
               <h1 className="text-4xl font-bold tracking-tight text-ink sm:text-5xl">FitCard Referral Leads</h1>
               <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-ink-muted">
-                Members share badges, friends claim trials, and your team gets the lead here.
+                Members share their FitCard, friends claim trials, and your team gets the lead here.
               </p>
             </div>
           </div>

@@ -7,10 +7,9 @@ import { Row } from './Row';
 import { RANGES, toBars } from './shared';
 
 const SOURCE: Record<string, string> = { membership: 'Memberships', pos: 'Desk sales', pt: 'Personal training', manual: 'Other bills' };
-const LEVELS = ['Starter', 'Consistent', 'Committed', 'Athlete', 'Elite', 'Champion', 'Legend', 'Immortal'];
 const short = (n: number) => (n >= 100000 ? `₹${(n / 100000).toFixed(1)}L` : n >= 1000 ? `₹${(n / 1000).toFixed(1)}k` : `₹${n}`);
 
-/** Gym analytics: money collected, dues, members and retention, attendance, clubs, PT and products. */
+/** Gym analytics: money collected, dues, members and retention, attendance, PT and products. */
 export default function AnalyticsTab() {
   const { gymId } = useGym();
   const [range, setRange] = useState<AnalyticsRange>('30d');
@@ -18,7 +17,7 @@ export default function AnalyticsTab() {
   const a = q.data;
   return (
     <div className="space-y-6">
-      <PageHeader title="Analytics" subtitle="Money collected, members, attendance, clubs and PT." />
+      <PageHeader title="Analytics" subtitle="Money collected, members, attendance and PT." />
       <div className="flex flex-wrap gap-2">{RANGES.map(r => <Chip key={r.value} label={r.label} selected={range === r.value} onClick={() => setRange(r.value)} />)}</div>
       {q.isError ? <ErrorState onRetry={() => q.refetch()} /> : !a ? <Skeleton className="h-96" /> : (
         <>
@@ -50,13 +49,6 @@ export default function AnalyticsTab() {
             <Card padding="lg" className="space-y-2">
               <Text variant="title">Still active, by month they joined</Text>
               {a.members.cohorts.map(c => <Row key={c.month} label={`${new Date(`${c.month}-01`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} · ${c.joined} joined`} value={c.retention_pct != null ? `${c.retention_pct}%` : '—'} />)}
-            </Card>
-            <Card padding="lg" className="space-y-3">
-              <Text variant="title">Clubs</Text>
-              <BarChart bars={a.clubs.members_by_level.map(l => ({ label: `L${l.level}`, value: l.members }))} height={100} ariaLabel="Members by club level" />
-              <Row label="Average performance index" value={a.clubs.avg_gcpi ?? '—'} />
-              <Row label="Core missions done" value={a.clubs.mission_completion_pct != null ? `${a.clubs.mission_completion_pct}% (${a.clubs.missions_done}/${a.clubs.missions_issued})` : '—'} />
-              <Row label="Top level reached" value={(() => { const t = [...a.clubs.members_by_level].reverse().find(l => l.members); return t ? LEVELS[t.level - 1] : '—'; })()} />
             </Card>
             <Card padding="lg" className="space-y-2">
               <Text variant="title">Personal training & products</Text>

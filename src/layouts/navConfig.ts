@@ -18,7 +18,6 @@ import {
   Star,
   BarChart3,
   Tags,
-  Trophy,
   UserPlus,
   UserRound,
   Users,
@@ -60,8 +59,7 @@ const I = {
   explore: { key: 'explore', label: 'Explore', to: '/app/discovery', icon: Compass, match: ['/app/gyms', '/app/trainers'] } as NavItem,
   migo: { key: 'migo', label: 'Migo', to: '/app/assistant', icon: Zap, center: true, match: ['/app/plans', '/app/programs'] } as NavItem,
   plan: { key: 'plan', label: 'Plan', to: '/app/calendar', icon: CalendarDays, match: ['/app/sessions'] } as NavItem,
-  clubs: { key: 'clubs', label: 'Clubs', to: '/app/clubs', icon: Trophy, match: ['/app/wallet-transactions'] } as NavItem,
-  profile: { key: 'profile', label: 'Profile', to: '/app/profile', icon: UserRound } as NavItem,
+  profile: { key: 'profile', label: 'Profile', to: '/app/profile', icon: UserRound, match: ['/app/wallet-transactions'] } as NavItem,
 };
 
 const trainerTab = (key: string, label: string, icon: LucideIcon): NavItem => ({
@@ -80,10 +78,10 @@ export function roleNav(role: string | undefined): RoleNav {
       sections: [
         { key: 'main', items: [overview] },
         { key: 'manage', items: [addGym] },
-        { key: 'you', label: 'You', items: [{ ...I.migo, center: false }, I.plan, I.clubs, I.profile] },
+        { key: 'you', label: 'You', items: [{ ...I.migo, center: false }, I.plan, I.profile] },
       ],
-      tabs: [overview, I.clubs, I.migo, I.plan, I.profile],
-      more: [addGym],
+      tabs: [overview, addGym, I.migo, I.plan, I.profile],
+      more: [],
     };
   }
   if (role === 'trainer') {
@@ -107,14 +105,13 @@ export function roleNav(role: string | undefined): RoleNav {
     { key: 'run-together', label: 'Run together', to: '/app/run-together', icon: Footprints, match: ['/app/run-room', '/app/run-club', '/app/rank-run'] },
     { key: 'people', label: 'People', to: '/app/people', icon: Users, match: ['/app/u/'] },
     { key: 'social', label: 'Social feed', to: '#social', icon: MessagesSquare, social: true },
-    I.profile,
   ];
   return {
     sections: [
-      { key: 'main', items: [I.home, I.explore, { ...I.migo, center: false }, I.plan, I.clubs] },
+      { key: 'main', items: [I.home, I.explore, { ...I.migo, center: false }, I.plan, I.profile] },
       { key: 'more', label: 'More', items: more },
     ],
-    tabs: [I.home, I.explore, I.migo, I.plan, I.clubs],
+    tabs: [I.home, I.explore, I.migo, I.plan, I.profile],
     more,
   };
 }
@@ -132,7 +129,6 @@ export function gymNav(gymId: string): NavItem[] {
     l('reminders', 'Reminders', Bell),
     l('analytics', 'Analytics', BarChart3),
     l('trainers', 'Trainers & PT', Dumbbell),
-    l('clubs', 'Clubs', Trophy),
     l('plans', 'Plans', Tags),
     l('schedule', 'Schedule', CalendarDays),
     l('leads', 'Leads', UserPlus),

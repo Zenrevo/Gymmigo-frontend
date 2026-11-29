@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- /clubs/fitness-card/me is untyped */
+/* eslint-disable @typescript-eslint/no-explicit-any -- /fitcard/fitness-card/me is untyped */
 
 export const pickFitnessCardCode = (card: any): string | undefined =>
   card?.share?.card_code ?? card?.fitness_card?.card_code ?? card?.fitcard?.card_code ?? undefined;

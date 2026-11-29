@@ -5,7 +5,7 @@ import { useEffect, Suspense } from 'react';
 import { Outlet, useLocation, NavLink, Link } from 'react-router-dom';
 import {
   ArrowLeft, Users, Dumbbell, LayoutDashboard, Star, Settings, Image as ImageIcon,
-  CalendarDays, Wifi, Tags, IndianRupee, BarChart3, Shield, AlertTriangle, UserPlus, Trophy, Building2,
+  CalendarDays, Wifi, Tags, IndianRupee, BarChart3, Shield, AlertTriangle, UserPlus, Building2,
 } from 'lucide-react';
 import { Badge, Button, ErrorState, Skeleton, Text } from '../../components/kit';
 import { gymWarning } from '../Owner/ownerFormat';
@@ -22,7 +22,6 @@ const sections = [
   { id: 'schedule', name: 'Schedule', icon: CalendarDays },
   { id: 'finance', name: 'Finance', icon: IndianRupee },
   { id: 'stats', name: 'Stats', icon: BarChart3 },
-  { id: 'clubs', name: 'Clubs', icon: Trophy },
   { id: 'leads', name: 'Leads', icon: UserPlus },
   { id: 'team', name: 'Team', icon: Shield },
   { id: 'reviews', name: 'Reviews', icon: Star },

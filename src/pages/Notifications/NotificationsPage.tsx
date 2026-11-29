@@ -7,7 +7,7 @@ import { inbox, timeAgo, webRouteFor, type InboxItem, type NotificationPrefs } f
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../utils/api';
 
-const FILTERS = [['all', 'All'], ['payments', 'Payments'], ['bookings', 'Bookings'], ['reminders', 'Reminders'], ['clubs', 'Clubs'], ['gym', 'Gym']] as const;
+const FILTERS = [['all', 'All'], ['payments', 'Payments'], ['bookings', 'Bookings'], ['reminders', 'Reminders'], ['gym', 'Gym']] as const;
 
 /** Inbox: everything we've told you, plus which categories reach your phone. */
 export default function NotificationsPage() {

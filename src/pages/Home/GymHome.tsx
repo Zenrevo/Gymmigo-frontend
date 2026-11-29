@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, Award, Building2, Calendar, CheckCircle2, Flame, MapPin, Package, ScanLine, Trophy, User, Users } from 'lucide-react';
+import { Activity, Award, Building2, Calendar, CheckCircle2, Flame, MapPin, ScanLine, Trophy, User, Users } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -57,15 +57,13 @@ function useMemberHomeData() {
   return { data, loading, reload: load };
 }
 
-/** Members' gym Home: today's move, check-in, Club progress, passes, trainers and sessions. */
+/** Members' gym Home: today's move, check-in, passes, trainers and sessions. */
 export default function GymHome() {
   const { data, loading, reload } = useMemberHomeData();
   const [stats, setStats] = useState<any>(null);
   const [selectedMembership, setSelectedMembership] = useState<any>(null);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [showScanner, setShowScanner] = useState(false);
-  const [clubReward, setClubReward] = useState<{ pending?: any; available?: any } | null>(null);
-  const [claiming, setClaiming] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -102,45 +100,6 @@ export default function GymHome() {
     });
     return Object.values(map).filter((b: any) => b.sessions_remaining > 0);
   }, [data?.trainer_bookings]);
-
-  useEffect(() => {
-    let live = true;
-    if (!primaryGym?.gym_id) {
-      setClubReward(null);
-      return;
-    }
-    Promise.all([
-      api.get(`/clubs/fitcard/me?gym_id=${primaryGym.gym_id}`),
-      api.get(`/clubs/reward-claims/my?gym_id=${primaryGym.gym_id}`).catch(() => ({ data: { data: { claims: [] } } })),
-    ])
-      .then(([fit, claimsRes]) => {
-        if (!live) return;
-        const clubs = fit.data?.data?.clubs || [];
-        const claims = claimsRes.data?.data?.claims || [];
-        setClubReward({
-          pending: claims.find((c: any) => c.status === 'claimed'),
-          available: clubs.find((club: any) => !claims.some((c: any) => c.club_code === club.code && c.status !== 'cancelled')),
-        });
-      })
-      .catch(() => live && setClubReward(null));
-    return () => {
-      live = false;
-    };
-  }, [primaryGym?.gym_id]);
-
-  const claimReward = async () => {
-    const available = clubReward?.available;
-    if (!primaryGym?.gym_id || !available?.code) return;
-    setClaiming(true);
-    try {
-      await api.post('/clubs/reward-claims', { gym_id: primaryGym.gym_id, club_code: available.code });
-      setClubReward({ pending: { club_name: available.name, reward_label: available.reward_preview || 'Reward claim sent', status: 'claimed' }, available: null });
-    } catch {
-      // the Clubs page shows the full error state
-    } finally {
-      setClaiming(false);
-    }
-  };
 
   if (selectedMembership) {
     return (
@@ -214,26 +173,9 @@ export default function GymHome() {
 
       {primaryGym ? (
         <ListGroup>
-          <ListItem icon={Trophy} title="Club Road" subtitle={`${points} pts · ${streak} day streak`} to="/app/clubs" chevron />
+          <ListItem icon={Trophy} title="My memberships" subtitle={`${streak} day streak`} to="/app/memberships" chevron />
           <ListItem icon={Award} title="My FitCard" subtitle="Your fitness identity card" to="?social=true&socialTab=profile" chevron />
           <ListItem icon={Users} title="Social feed" subtitle="Buddies and posts" to="?social=true&socialTab=feed" chevron />
-          {clubReward?.available ? (
-            <ListItem
-              icon={Package}
-              title="Reward ready"
-              subtitle={claiming ? 'Sending claim…' : clubReward.available.reward_preview || clubReward.available.name}
-              onClick={claiming ? undefined : claimReward}
-              right={<Badge label="Claim" tone="success" />}
-            />
-          ) : (
-            <ListItem
-              icon={Package}
-              title={clubReward?.pending ? 'Claim sent' : 'FitCard'}
-              subtitle={clubReward?.pending ? clubReward.pending.reward_label || 'Show at the gym desk' : 'Share and invite'}
-              to="/app/clubs"
-              chevron
-            />
-          )}
         </ListGroup>
       ) : null}
 

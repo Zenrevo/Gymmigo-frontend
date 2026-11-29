@@ -46,8 +46,8 @@ These mirror the app's `MainTabs`, by role.
 
 | Role | Tabs (mobile bottom bar / desktop sidebar) | Extra sidebar items (desktop) |
 |---|---|---|
-| Member (`user`) | Home · Explore · Migo · Plan (calendar) · Clubs | Activity, Run together, People, Profile |
-| Gym owner | Home (owner dashboard) · Explore · Migo · Plan · Clubs | My gyms, Profile |
+| Member (`user`) | Home · Explore · Migo · Plan (calendar) · Profile | Activity, Run together, People |
+| Gym owner | Home (owner dashboard) · Add gym · Migo · Plan · Profile | My gyms |
 | Trainer | Home · Explore · Manage · Profile | Profile |
 
 - The header holds the location selector, the avatar menu (Profile, role switch, theme, log out) and notifications.
@@ -61,7 +61,7 @@ These mirror the app's `MainTabs`, by role.
    - Existing endpoints: `/auth/send-otp`, `/auth/verify-otp`, `/auth/register-role` or `/auth/add-role`, `/profile/me`, `/profile/me/addresses`.
    - Same validation and copy as the app.
 2. **Member Home:** a **Gym | Sports** switch, remembered per browser.
-   - **Gym mode:** the existing dashboard content, restyled: passes, check-in status, today's focus, coach packs, club perks, plus the gym analytics card.
+   - **Gym mode:** the existing dashboard content, restyled: passes, check-in status, today's focus, coach packs, FitCard, plus the gym analytics card.
    - **Sports mode:**
      - This week's distance, active time, activity count and calories.
      - Quick links: Run · Walk · Ride. On the web these show a "Track with the Gymmigo app" card with store links and a QR code, because GPS tracking is app-only.
@@ -114,7 +114,7 @@ These mirror the app's `MainTabs`, by role.
    - Help & legal;
    - Log out;
    - Delete account.
-9. **Explore and gym or trainer profiles, Clubs, Wallet:** restyle with the kit and keep every feature.
+9. **Explore and gym or trainer profiles, Wallet:** restyle with the kit and keep every feature.
 10. **Gym owner and trainer dashboards:** restyle with the kit (tabs become a `SegmentedControl` or sidebar sub-nav, and tables and cards use kit styling), keeping every feature and endpoint.
 11. **Shared links:** `/s/:token` is served by the backend. Add an in-app viewer at `/app/shared/:token`, using the public `GET /shares/{token}`, for signed-in users.
 

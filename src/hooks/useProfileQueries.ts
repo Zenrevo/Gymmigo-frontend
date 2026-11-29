@@ -9,7 +9,7 @@ export const profileKeys = {
   stats: ['profile', 'dashboard-stats'] as const,
   memberships: ['memberships', 'my'] as const,
   social: (id?: string) => ['social', 'counts', id] as const,
-  fitnessCard: ['clubs', 'fitness-card'] as const,
+  fitnessCard: ['fitcard', 'me'] as const,
   wallet: ['wallet', 'me'] as const,
 };
 

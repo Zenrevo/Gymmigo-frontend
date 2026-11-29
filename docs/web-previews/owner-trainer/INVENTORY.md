@@ -1,5 +1,7 @@
 # Owner and trainer portal inventory
 
+> **Note (Nov 2026):** Gymmigo Clubs and Gym Coins were removed. Club items below are historical; FitCard and referral endpoints now live under `/api/v1/fitcard/*`.
+
 This is everything the gym-owner and trainer parts of the web portal do today. The restyle must keep every item, and each one gets ticked when its restyled version is verified. Endpoints are listed against `src/api/owner.ts` and `src/api/trainer.ts`. The app column points at the screen in `Gymmigo-app/src/screens` that sets the layout to match.
 
 ## Owner home (`/app/dashboard`, active role is gym_owner or gym_manager), app: `home/owner/OwnerHome.tsx`

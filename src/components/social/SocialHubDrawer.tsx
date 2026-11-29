@@ -64,9 +64,9 @@ const INITIAL_POSTS = [
       gym: 'Anytime Fitness, Delhi'
     },
     image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop&q=80',
-    caption: 'Unlocked the "Iron Trooper" badge after 20 check-ins this month! Let\'s go! 🏅🔥',
-    workoutType: 'Club Milestone',
-    stats: { badge: 'Iron Trooper', points: '+150 Points', streak: '12 Days' },
+    caption: '20 check-ins this month! Let\'s go! 🏅🔥',
+    workoutType: 'Consistency',
+    stats: { badge: '20 check-ins', points: '+150 Points', streak: '12 Days' },
     likes: 42,
     hasLiked: false,
     comments: [],
@@ -238,7 +238,7 @@ export default function SocialHubDrawer({ isOpen, onClose, defaultTab = 'feed' }
       user: {
         name: user?.full_name || 'Gymmigo Champ',
         avatar: user?.avatar_url || null,
-        gym: 'Gymmigo Core Club'
+        gym: 'Gymmigo'
       },
       image: presetImages[selectedPresetImage],
       caption: newPostCaption,
