@@ -1,5 +1,7 @@
 # Profile / Explore / Clubs / Wallet — feature & endpoint inventory
 
+> **Note (Nov 2026):** Gymmigo Clubs and Gym Coins were removed. Club items below are historical; FitCard and referral endpoints now live under `/api/v1/fitcard/*`.
+
 Every item below exists on the web today (or in the app and is being added). Each must survive the revamp; tick when verified on the rebuilt page.
 
 ## Profile & Settings (`/app/profile` — `src/pages/Profile/Profile.tsx`)

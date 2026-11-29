@@ -24,6 +24,6 @@ export const profileApi = {
     const d = unwrap(await api.get(`/social/users/${userId}`)) || {};
     return { followers: Number(d.followers_count) || 0, following: Number(d.following_count) || 0 };
   },
-  fitnessCard: async (): Promise<Json | null> => unwrap(await api.get('/clubs/fitness-card/me')) || null,
+  fitnessCard: async (): Promise<Json | null> => unwrap(await api.get('/fitcard/fitness-card/me')) || null,
   deleteAccount: async () => unwrap(await api.delete('/auth/account')),
 };

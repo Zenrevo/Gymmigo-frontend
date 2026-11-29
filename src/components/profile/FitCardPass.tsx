@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { SignatureCard, Text } from '../kit';
 import { fitnessQrPayload } from './fitcard';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- /clubs/fitness-card/me is untyped */
+/* eslint-disable @typescript-eslint/no-explicit-any -- /fitcard/fitness-card/me is untyped */
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 

@@ -583,7 +583,7 @@ const OwnerDashboardView = ({ data, reviews }: { data: any, reviews: any[] }) =>
           gyms.map((item: any) =>
             item.gym?.id
               ? api
-                  .get(`/clubs/gyms/${item.gym.id}/growth-summary`)
+                  .get(`/fitcard/gyms/${item.gym.id}/growth-summary`)
                   .then((res) => [item.gym.id, res.data?.data])
                   .catch(() => [item.gym.id, null])
               : Promise.resolve([null, null])

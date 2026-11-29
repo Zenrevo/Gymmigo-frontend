@@ -54,7 +54,7 @@ export default function PremiumFitCard({ compact = false }: PremiumFitCardProps)
     try {
       setLoading(true);
       const [fitcardRes, membershipsRes, statsRes] = await Promise.all([
-        api.get('/clubs/fitness-card/me').catch(() => ({ data: { data: null } })),
+        api.get('/fitcard/fitness-card/me').catch(() => ({ data: { data: null } })),
         api.get('/memberships/my').catch(() => ({ data: { data: null } })),
         api.get('/memberships/dashboard-stats').catch(() => ({ data: { data: null } })),
       ]);
@@ -66,7 +66,7 @@ export default function PremiumFitCard({ compact = false }: PremiumFitCardProps)
         .find((m: any) => m.status === 'active');
 
       if (activeMembership?.gym_id) {
-        const fitRes = await api.get(`/clubs/fitcard/me?gym_id=${activeMembership.gym_id}`)
+        const fitRes = await api.get(`/fitcard/fitcard/me?gym_id=${activeMembership.gym_id}`)
           .catch(() => ({ data: { data: null } }));
         setGymSummary(fitRes.data?.data || null);
       }

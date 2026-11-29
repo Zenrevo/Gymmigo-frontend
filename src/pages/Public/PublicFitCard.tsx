@@ -39,7 +39,7 @@ const PublicFitCard = () => {
       setLoading(true);
       setError('');
       try {
-        const res = await api.get(isFitnessCardRoute ? `/clubs/fitness-card/${publicCode}` : `/clubs/fitcard/${publicCode}`);
+        const res = await api.get(isFitnessCardRoute ? `/fitcard/fitness-card/${publicCode}` : `/fitcard/fitcard/${publicCode}`);
         const data = res.data?.data;
         setCard(data ? { ...data, gym: data.gym || { id: '', name: 'Gymmigo Fitness Card', logo_url: null, city: data.member?.city || null } } : null);
       } catch (err) {
@@ -57,7 +57,7 @@ const PublicFitCard = () => {
     setError('');
     setSuccess('');
     try {
-      await api.post(`/clubs/referrals/${inviteCode}/leads`, { full_name: form.full_name, phone: form.phone, email: form.email || undefined });
+      await api.post(`/fitcard/referrals/${inviteCode}/leads`, { full_name: form.full_name, phone: form.phone, email: form.email || undefined });
       setSuccess('Trial request sent. The gym team will contact you soon.');
       setForm({ full_name: '', phone: '', email: '' });
     } catch (err) {

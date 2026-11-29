@@ -38,8 +38,8 @@ import type {
 export type ApiEnvelope<T> = { success: boolean; data: T; message?: string; error?: { code?: string; message?: string } };
 
 const gym = (gymId: string) => `/gym-owner/gyms/${gymId}`;
-/** FitCard / referral endpoints still live under /clubs/* on the API (path kept for existing clients). */
-const growth = (gymId: string) => `/clubs/gyms/${gymId}`;
+/** FitCard API: referral leads and growth summary per gym. */
+const growth = (gymId: string) => `/fitcard/gyms/${gymId}`;
 
 /** The owner gym payload is `{ gym }` on some deployments and the gym itself on others. */
 export const pickOwnerGym = (payload: OwnerGymPayload | null | undefined): OwnerGym | undefined =>
