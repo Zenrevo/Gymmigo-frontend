@@ -12,7 +12,7 @@ import { gymWarning } from '../Owner/ownerFormat';
 import { useGym } from '../../context/GymContext';
 import clsx from 'clsx';
 import { useNotification } from '../../context/NotificationContext';
-import { API_URL } from '../../utils/api';
+import { API_URL, AUTH_STORAGE, authTokens } from '../../utils/api';
 
 /** Same sections, order and labels as the owner sidebar (layouts/navConfig gymNav). */
 const sections = [
@@ -41,8 +41,10 @@ const GymManageDashboard = () => {
   useEffect(() => {
     if (!gymId) return;
     
-    // Replace http(s) with ws(s). The login cookie goes with the handshake; the server checks gym access.
-    const wsUrl = API_URL.replace(/^http/, 'ws') + `/ws/gyms/${gymId}`;
+    // Replace http(s) with ws(s). On gymmigo.in the login cookie goes with the handshake; where tokens are kept
+    // in the browser instead (localhost, previews) the token rides in the URL. The server checks gym access.
+    const token = AUTH_STORAGE === 'local' ? authTokens.getAccess() : null;
+    const wsUrl = API_URL.replace(/^http/, 'ws') + `/ws/gyms/${gymId}` + (token ? `?token=${encodeURIComponent(token)}` : '');
     let reconnectTimer: ReturnType<typeof setTimeout>;
     let current: WebSocket | null = null;
     let stopped = false;
