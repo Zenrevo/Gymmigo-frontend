@@ -57,6 +57,18 @@ const WORKOUT_OPTIONS = [
   'Other'
 ];
 
+/** One quick location fix (≤5 s); nothing when the browser has no permission or can't tell. */
+function currentPosition(): Promise<{ latitude: number; longitude: number } | Record<string, never>> {
+  return new Promise(resolve => {
+    if (!('geolocation' in navigator)) return resolve({});
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
+      () => resolve({}),
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 60_000 },
+    );
+  });
+}
+
 const QRScannerModal = ({ isOpen, onClose, onSuccess }: QRScannerModalProps) => {
   const [scanState, setScanState] = useState<ScanState>('scanning');
   const [resultMessage, setResultMessage] = useState('');
@@ -134,7 +146,8 @@ const QRScannerModal = ({ isOpen, onClose, onSuccess }: QRScannerModalProps) => 
     setScanState('processing');
 
     try {
-      const payload = { qr_payload: decodedText };
+      // A printed poster code needs proof the member is at the gym; the live screen code doesn't.
+      const payload = { qr_payload: decodedText, ...(await currentPosition()) };
 
       const previewRes = await api.post(`/memberships/check-in`, {
         ...payload,

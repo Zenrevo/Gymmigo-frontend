@@ -9,10 +9,10 @@ import { OnboardingFrame } from './OnboardingFrame';
 type RoleId = 'user' | 'trainer' | 'gym_owner';
 type RoleOption = { id: RoleId; name: string; description: string; icon: LucideIcon; comingSoon?: boolean };
 
-/** Same roles and copy as the app. Trainer sign-up is still "Coming soon". */
+/** Same roles and copy as the app. */
 const ROLES: RoleOption[] = [
   { id: 'user', name: 'Member', description: 'Find gyms, book trainers, and track your fitness journey.', icon: UserIcon },
-  { id: 'trainer', name: 'Trainer', description: 'Manage clients, schedules, and build your professional brand.', icon: Dumbbell, comingSoon: true },
+  { id: 'trainer', name: 'Trainer', description: 'Manage clients, schedules, and build your professional brand.', icon: Dumbbell },
   { id: 'gym_owner', name: 'Gym Owner', description: 'List your gym, manage memberships, and grow your business.', icon: Building2 },
 ];
 

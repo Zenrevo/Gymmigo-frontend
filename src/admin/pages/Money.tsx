@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Payments from './Payments';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Badge, Card, ErrorState, Skeleton, Text } from '../../components/kit';
@@ -10,9 +11,9 @@ import { DataTable, PageTitle, Pager, Select, StatusPill, Toolbar } from '../ui'
 
 type Item = { kind: string; id: string; user_id: string | null; member: string | null; phone: string | null; gym_id: string | null; gym: string | null; amount: number; status: string; method: string | null; at: string | null; note: string | null };
 type Ledger = Paged<Item> & { summary: { kind: string; status: string; amount: number; count: number }[] };
-const KIND: Record<string, string> = { membership: 'Gym membership', invoice: 'Gym receipt', trainer: 'Trainer package', wallet: 'Wallet' };
+const KIND: Record<string, string> = { membership: 'Gym membership', invoice: 'Gym receipt', trainer: 'Trainer package' };
 
-/** Every rupee: membership payments, gym receipts, trainer payments and wallet movements, with fixes. */
+/** Every rupee: membership payments, gym receipts, and trainer payments, with fixes. */
 export default function Money() {
   const { can } = useAdmin();
   const [kind, setKind] = useState('');
@@ -29,23 +30,23 @@ export default function Money() {
 
   return (
     <>
-      <PageTitle title="Money" subtitle="Every payment and wallet movement. Payments are cash at the gym or trainer; fix mistakes here and they are audited." />
+      <PageTitle title="Money" subtitle="Every payment. Payments are cash at the gym or trainer; fix mistakes here and they are audited." />
       <Toolbar>
         <Select label="Type" value={kind} onChange={v => (setKind(v), setPage(1))} options={[{ value: '', label: 'Everything' }, ...Object.entries(KIND).map(([value, label]) => ({ value, label }))]} />
         <Select label="Status" value={status} onChange={v => (setStatus(v), setPage(1))} options={[
           { value: '', label: 'Any status' }, { value: 'paid', label: 'Paid' }, { value: 'unpaid', label: 'Unpaid / cash due' }, { value: 'pending', label: 'Pending' },
-          { value: 'cancelled', label: 'Cancelled' }, { value: 'refunded', label: 'Refunded' }, { value: 'credit', label: 'Wallet credit' }, { value: 'debit', label: 'Wallet debit' },
+          { value: 'cancelled', label: 'Cancelled' }, { value: 'refunded', label: 'Refunded' },
         ]} />
         <Select label="Period" value={days} onChange={v => (setDays(v), setPage(1))} options={[['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['365', '1 year'], ['3650', 'All time']].map(([value, label]) => ({ value, label }))} />
       </Toolbar>
       {q.isLoading ? <Skeleton className="h-96" rounded="xl" /> : q.isError || !d ? <ErrorState onRetry={() => q.refetch()} /> : (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {(['membership', 'invoice', 'trainer', 'wallet'] as const).map(k => (
+          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {(['membership', 'invoice', 'trainer'] as const).map(k => (
               <Card key={k}>
                 <Text variant="label" tone="subtle">{KIND[k]}</Text>
                 <Text variant="h2" className="mt-1">{inr(paid(k))}</Text>
-                <Text variant="caption" tone={due(k) ? 'warning' : 'subtle'}>{k === 'wallet' ? 'credited in period' : due(k) ? `${inr(due(k))} due` : 'collected'}</Text>
+                <Text variant="caption" tone={due(k) ? 'warning' : 'subtle'}>{due(k) ? `${inr(due(k))} due` : 'collected'}</Text>
               </Card>
             ))}
           </div>
@@ -54,7 +55,7 @@ export default function Money() {
             { key: 'k', label: 'Type', render: r => <Badge label={KIND[r.kind] ?? r.kind} /> },
             { key: 'm', label: 'Member', render: r => (r.user_id ? <Link className="text-accent-text underline" to={`/admin/users/${r.user_id}`}>{r.member || r.phone || 'member'}</Link> : '—') },
             { key: 'g', label: 'Gym', render: r => (r.gym_id ? <Link className="text-accent-text underline" to={`/admin/gyms/${r.gym_id}`}>{r.gym}</Link> : '—') },
-            { key: 'a', label: 'Amount', render: r => <span className="font-semibold tabular-nums">{r.kind === 'wallet' && r.status === 'debit' ? '−' : ''}{inr(r.amount)}</span> },
+            { key: 'a', label: 'Amount', render: r => <span className="font-semibold tabular-nums">{inr(r.amount)}</span> },
             { key: 's', label: 'Status', render: r => <StatusPill status={r.status} label={r.status === 'unpaid' ? 'cash due' : r.status} /> },
             { key: 'n', label: 'Note', render: r => <span className="text-xs text-ink-muted">{r.method ? `${r.method} · ` : ''}{r.note ?? ''}</span> },
             { key: 'x', label: '', render: r => (
@@ -70,6 +71,7 @@ export default function Money() {
           <Pager page={page} pageSize={50} total={d.total} onPage={setPage} />
         </>
       )}
+      <Payments bare />
     </>
   );
 }

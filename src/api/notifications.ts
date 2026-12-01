@@ -33,9 +33,10 @@ export function webRouteFor(n: Pick<InboxItem, 'type' | 'data'>, role?: string |
   if (t === 'gym_digest') return owner && gym ? `/app/gym-owner/gyms/${gym}/billing` : null;
   if (t.startsWith('session_') || t.startsWith('booking_') || t === 'new_booking_trainer') return s('session_id') ? `/app/sessions/${s('session_id')}` : null;
   if (t.startsWith('membership_') || t.startsWith('gym_') || ['payment_received', 'invoice_created', 'pos_receipt', 'refund'].includes(t)) {
+    if (t === 'invoice_created' && s('pay_path')?.startsWith('/pay/')) return s('pay_path')!;
     return s('share_url') && t === 'invoice_created' ? s('share_url')! : '/app/memberships';
   }
-  if (t === 'program_reminder') return '/app/migo';
+  if (t === 'program_reminder') return '/app/assistant';
   return null;
 }
 

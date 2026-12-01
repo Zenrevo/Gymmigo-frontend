@@ -29,11 +29,6 @@ export function kindOf(name: string, type: string): FieldKind {
 /** Actions whose inputs aren't a schema on the server: their fields are described here. */
 export const CUSTOM_FIELDS: Record<string, FieldSpec[]> = {
   'member:phone.change': [{ name: 'phone', kind: 'text', required: true, label: 'New mobile number', help: '10 digits. The member is signed out everywhere.' }],
-  'member:wallet.adjust': [
-    { name: 'direction', kind: 'select', required: true, options: [{ value: 'credit', label: 'Add money (credit)' }, { value: 'debit', label: 'Take money (debit)' }] },
-    { name: 'amount', kind: 'int', required: true, label: 'Amount (₹)' },
-    { name: 'note', kind: 'text', required: true, label: 'Reason (shown to the member)' },
-  ],
   'member:ai.control': [
     { name: 'ai_blocked', kind: 'bool', label: 'Block Migo AI for this member' },
     { name: 'daily_limit', kind: 'int', label: 'Personal daily limit', help: 'Empty = platform default.' },

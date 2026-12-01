@@ -12,7 +12,7 @@ import { gymWarning } from '../Owner/ownerFormat';
 import { useGym } from '../../context/GymContext';
 import clsx from 'clsx';
 import { useNotification } from '../../context/NotificationContext';
-import { API_URL } from '../../utils/api';
+import { API_URL, AUTH_STORAGE, authTokens } from '../../utils/api';
 
 /** Same sections, order and labels as the owner sidebar (layouts/navConfig gymNav). */
 const sections = [
@@ -41,45 +41,40 @@ const GymManageDashboard = () => {
   useEffect(() => {
     if (!gymId) return;
     
-    // Replace http(s) with ws(s)
-    const wsUrl = API_URL.replace(/^http/, 'ws') + `/ws/gyms/${gymId}`;
+    // Replace http(s) with ws(s). On gymmigo.in the login cookie goes with the handshake; where tokens are kept
+    // in the browser instead (localhost, previews) the token rides in the URL. The server checks gym access.
+    const token = AUTH_STORAGE === 'local' ? authTokens.getAccess() : null;
+    const wsUrl = API_URL.replace(/^http/, 'ws') + `/ws/gyms/${gymId}` + (token ? `?token=${encodeURIComponent(token)}` : '');
     let reconnectTimer: ReturnType<typeof setTimeout>;
-    
+    let current: WebSocket | null = null;
+    let stopped = false;
+
     const connect = () => {
       const ws = new WebSocket(wsUrl);
-      
-      ws.onopen = () => {
-        console.log("Connected to global live updates");
-      };
-      
+      current = ws;
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.message) {
-             // Custom notification for global websocket events
-             showNotification(data.message, 'success');
-          }
+          if (data.message) showNotification(data.message, 'success');
           // Tell any mounted tabs (like Members) to fetch updated data silently
           window.dispatchEvent(new Event('gym_live_update_fetch'));
         } catch (e) {
-          console.error("Error processing websocket message", e);
+          console.error('Error processing websocket message', e);
         }
       };
-      
-      ws.onclose = () => {
-        console.log("Disconnected from live updates. Reconnecting in 5s...");
+      ws.onclose = (event) => {
+        // 4401/4403: not signed in or no access to this gym; retrying won't help.
+        if (stopped || event.code === 4401 || event.code === 4403) return;
         reconnectTimer = setTimeout(connect, 5000);
       };
-      
-      return ws;
     };
-    
-    const ws = connect();
-    
+
+    connect();
+
     return () => {
+      stopped = true;
       clearTimeout(reconnectTimer);
-      ws.onclose = null; // Prevent reconnect on unmount
-      ws.close();
+      current?.close();
     };
   }, [gymId, showNotification]);
 

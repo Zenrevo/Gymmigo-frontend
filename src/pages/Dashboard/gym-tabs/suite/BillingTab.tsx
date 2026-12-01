@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Bell, FileText, Settings, Share2, Wallet } from 'lucide-react';
-import { Badge, Button, Card, Chip, EmptyState, ErrorState, PageHeader, Sheet, Skeleton, StatTile, Text, TextArea, TextField, Toggle, useToast } from '../../../../components/kit';
+import { Badge, Button, Card, Chip, EmptyState, ErrorState, PageHeader, SegmentedControl, Sheet, Skeleton, StatTile, Text, TextArea, TextField, Toggle, useToast } from '../../../../components/kit';
 import { useGym } from '../../../../context/GymContext';
 import { inr, ownerSuite, type BillingSettings, type DueItem, type PayMethod } from '../../../../api/ownerSuite';
 import { getApiErrorMessage } from '../../../../utils/api';
@@ -12,9 +12,19 @@ import { PAY } from './shared';
 const digits = (v: string) => v.replace(/\D/g, '');
 const day = (s?: string | null) => (s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—');
 
-/** Billing & dues: what's owed, (part) payments, reminders, invoice links, GST settings. */
+const Ledger = lazy(() => import('../FinanceTab'));
+type View = 'dues' | 'ledger';
+
+/** Money: dues (what's owed, part payments, reminders, GST settings) and the monthly invoices, expenses and profit. */
 export default function BillingTab() {
   const { gymId } = useGym();
+  const [params, setParams] = useSearchParams();
+  const view: View = params.get('view') === 'ledger' ? 'ledger' : 'dues';
+  const setView = (v: View) => setParams(p => {
+    const n = new URLSearchParams(p);
+    if (v === 'dues') n.delete('view'); else n.set('view', v);
+    return n;
+  }, { replace: true });
   const qc = useQueryClient();
   const toast = useToast();
   const dues = useQuery({ queryKey: ['owner', gymId, 'dues'], queryFn: () => ownerSuite.dues(gymId!), enabled: !!gymId });
@@ -36,15 +46,16 @@ export default function BillingTab() {
   const s = settings.data;
   return (
     <div className="space-y-6">
-      <PageHeader title="Billing & dues" subtitle={s?.gst_enabled ? `GST ${s.gst_rate}% · ${s.gstin} · next ${s.next_number_preview}` : 'Plain bills: add your GSTIN in settings to charge GST.'}
+      <PageHeader title="Money" subtitle={s?.gst_enabled ? `GST ${s.gst_rate}% · ${s.gstin} · next ${s.next_number_preview}` : 'Plain bills: add your GSTIN in settings to charge GST.'}
         actions={<Button variant="secondary" size="sm" icon={Settings} onClick={() => setSettingsOpen(true)}>Invoice & GST settings</Button>} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <SegmentedControl aria-label="Money view" value={view} onChange={setView}
+        options={[{ value: 'dues', label: 'Dues' }, { value: 'ledger', label: 'Invoices & expenses' }]} className="w-full sm:w-[360px]" />
+      {view === 'ledger' ? (
+        <Suspense fallback={<Skeleton className="h-64" />}><Ledger /></Suspense>
+      ) : (<>
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatTile label="Due" value={inr(d?.total_due)} caption={`${d?.count ?? 0} open`} emphasis />
         <StatTile label="Overdue" value={inr(d?.overdue)} caption="past due date" captionTone={d?.overdue ? 'danger' : 'subtle'} />
-        <Card padding="md" className="flex flex-col justify-center gap-2">
-          <Text variant="footnote" tone="muted">Every invoice, expense and product</Text>
-          <Button variant="secondary" size="sm" to={`/app/gym-owner/gyms/${gymId}/finance`}>Open Finance</Button>
-        </Card>
       </div>
       {dues.isLoading ? <Skeleton className="h-48" /> : dues.isError ? <ErrorState onRetry={() => dues.refetch()} /> : !d?.items.length ? (
         <EmptyState icon={Wallet} title="Nothing due" message="Every invoice is paid. New dues appear here with one-click reminders." />
@@ -70,6 +81,7 @@ export default function BillingTab() {
           ))}
         </Card>
       )}
+      </>)}
       {open ? <InvoiceSheet gymId={gymId} invoiceId={open} onClose={() => setOpen(null)} onChanged={refresh} /> : null}
       {s && settingsOpen ? <SettingsSheet gymId={gymId} current={s} onClose={() => setSettingsOpen(false)} onSaved={refresh} /> : null}
     </div>
@@ -104,9 +116,11 @@ export function InvoiceSheet({ gymId, invoiceId, onClose, onChanged }: { gymId: 
     }
   };
   const copy = async () => {
-    if (!inv?.share_url) return;
-    await navigator.clipboard?.writeText(inv.share_url).catch(() => undefined);
-    toast({ tone: 'success', title: 'Invoice link copied' });
+    const link = inv?.balance_due && inv.pay_url ? inv.pay_url : inv?.share_url;
+    if (!link) return;
+    await navigator.clipboard?.writeText(link).catch(() => undefined);
+    toast({ tone: 'success', title: inv?.balance_due && inv.pay_url ? 'Pay link copied' : 'Invoice link copied',
+      message: inv?.balance_due && inv.pay_url ? 'The member can see the invoice and pay online (if your payout details are set up).' : undefined });
   };
   return (
     <Sheet open onClose={onClose} eyebrow="Invoice" title={inv?.invoice_number ?? 'Invoice'}
@@ -133,7 +147,7 @@ export function InvoiceSheet({ gymId, invoiceId, onClose, onChanged }: { gymId: 
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            {inv.share_url ? <Button size="sm" variant="secondary" icon={Share2} onClick={copy}>Copy link</Button> : null}
+            {inv.share_url ? <Button size="sm" variant="secondary" icon={Share2} onClick={copy}>{inv.balance_due && inv.pay_url ? 'Copy pay link' : 'Copy link'}</Button> : null}
             {inv.share_url ? <Button size="sm" variant="secondary" icon={FileText} href={inv.share_url} target="_blank">PDF</Button> : null}
           </div>
           {open ? (

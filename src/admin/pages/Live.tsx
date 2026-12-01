@@ -1,3 +1,4 @@
+import Overview from './Overview';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CircleCheck, RefreshCw } from 'lucide-react';
@@ -109,8 +110,30 @@ export default function Live() {
               </div>
             ) : null}
           </section>
+          <ClientCrashes />
         </div>
       )}
+      <Overview bare />
     </>
+  );
+}
+
+type CrashGroup = { fingerprint: string; count: number; users: number; last_at: string | null; platform: string; message: string; route: string | null; app_version: string | null; fatal: boolean };
+
+/** Crashes the app and website reported in the last 7 days, most frequent first. */
+function ClientCrashes() {
+  const q = useQuery({ queryKey: ['admin', 'client-errors'], queryFn: () => adminGet<{ total: number; groups: CrashGroup[] }>('/monitor/client-errors', { days: 7 }), refetchInterval: 60_000 });
+  return (
+    <section>
+      <Text variant="label" tone="subtle" className="mb-2">App &amp; website crashes (last 7 days){q.data ? ` · ${q.data.total}` : ''}</Text>
+      {q.isLoading ? <Skeleton className="h-24" rounded="xl" /> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
+        <DataTable rows={q.data?.groups ?? []} rowKey={g => g.fingerprint} empty="No crashes reported." columns={[
+          { key: 'm', label: 'Error', render: g => <div className="min-w-0"><code className="text-xs break-all">{g.message}</code>{g.route ? <Text variant="caption" tone="subtle">{g.route}</Text> : null}</div> },
+          { key: 'p', label: 'Where', render: g => `${g.platform}${g.app_version ? ` ${g.app_version}` : ''}` },
+          { key: 'n', label: 'Times', render: g => `${g.count} · ${g.users} user${g.users === 1 ? '' : 's'}` },
+          { key: 't', label: 'Last', render: g => when(g.last_at) },
+        ]} />
+      )}
+    </section>
   );
 }

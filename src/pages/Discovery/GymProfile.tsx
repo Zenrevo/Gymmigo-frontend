@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -42,6 +43,8 @@ import { useGeoLocation } from '../../context/LocationContext';
 import { getGoogleMapsUrl } from '../../utils/navigation';
 import { getApiErrorMessage } from '../../utils/api';
 import { discoveryApi } from '../../api/discovery';
+import { paymentsApi } from '../../payments/api';
+import { openCheckout } from '../../payments/checkout';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- gym payloads are untyped */
 
@@ -150,6 +153,14 @@ export default function GymProfile() {
   const [addons, setAddons] = useState<any[]>([]);
   const [checkout, setCheckout] = useState<null | 'review' | 'payment' | 'done'>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [payMethod, setPayMethod] = useState<'cash' | 'online'>('cash');
+  const online = useQuery({
+    queryKey: ['payments', 'availability', 'gym', gymId],
+    queryFn: () => paymentsApi.availability({ gym_id: gymId! }),
+    enabled: !!gymId && checkout === 'payment',
+    staleTime: 60_000,
+  });
+  const canPayOnline = !!online.data?.online;
 
   const [reviewOpen, setReviewOpen] = useState(false);
   const [rating, setRating] = useState(5);
@@ -262,6 +273,15 @@ export default function GymProfile() {
     if (!cartPlans.length) return;
     setSubmitting(true);
     try {
+      if (payMethod === 'online' && canPayOnline) {
+        // Prices are worked out again on the server; Cashfree takes over the page, then /payments/:id.
+        const order = await paymentsApi.payMemberships({
+          gym_id: gym.id,
+          plans: cartPlans.map(([, p], i) => ({ plan_id: p.id, addon_ids: i === 0 ? addons.map(a => a.id) : [] })),
+        });
+        await openCheckout(order);
+        return;
+      }
       await discoveryApi.applyCart({
         gym_id: gym.id,
         plans: cartPlans.map(([, p]) => ({ plan_id: p.id, selected_addons: addons.map(a => ({ id: a.id, name: a.name, price: a.price })) })) as any,
@@ -701,7 +721,7 @@ export default function GymProfile() {
               <Button label="Back to home" variant="ghost" fullWidth to="/app/dashboard" />
             </div>
           ) : checkout === 'payment' ? (
-            <Button label="Confirm & send" iconRight={ArrowRight} loading={submitting} fullWidth onClick={submitCart} />
+            <Button label={payMethod === 'online' && canPayOnline ? `Pay ${inr(total)} online` : 'Confirm & send'} iconRight={ArrowRight} loading={submitting} fullWidth onClick={submitCart} />
           ) : (
             <Button label="Continue" iconRight={ArrowRight} fullWidth onClick={() => setCheckout('payment')} />
           )
@@ -714,10 +734,12 @@ export default function GymProfile() {
           </div>
         ) : checkout === 'payment' ? (
           <div className="flex flex-col gap-3" role="radiogroup" aria-label="Payment method">
-            <SelectableCard icon={Banknote} title="Cash" description="Pay at the facility after the gym approves." selected onSelect={() => undefined} />
-            <SelectableCard icon={CreditCard} title="Online" description="Pay securely online." badge="Coming soon" disabled onSelect={() => undefined} />
+            <SelectableCard icon={Banknote} title="Cash" description="Pay at the facility after the gym approves." selected={payMethod === 'cash' || !canPayOnline} onSelect={() => setPayMethod('cash')} />
+            <SelectableCard icon={CreditCard} title="Online" selected={payMethod === 'online' && canPayOnline} disabled={!canPayOnline}
+              description={canPayOnline ? 'UPI, card or net banking now. The gym approves within 48 hours, or you get a full refund.' : 'This gym takes cash only for now.'}
+              badge={online.isLoading ? undefined : canPayOnline ? undefined : 'Not available'} onSelect={() => setPayMethod('online')} />
             <Text variant="caption" tone="subtle">
-              Total due at the desk: {inr(total)}
+              {payMethod === 'online' && canPayOnline ? `Total: ${inr(total)}` : `Total due at the desk: ${inr(total)}`}
             </Text>
           </div>
         ) : (

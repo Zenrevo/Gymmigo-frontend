@@ -26,7 +26,7 @@ type U360 = {
   };
   fitness: { health: Row[]; run_months: { month: string; runs: number; km: number }[]; run_totals: { runs: number; km: number; hours: number; kcal: number }; checkin_weeks: { week: string; count: number }[] };
   memberships: { id: string; gym_id: string; gym: string; plan: string | null; status: string; payment_status: string; amount: number; start: string | null; end: string | null; check_ins: number | null }[];
-  trainer_bookings: Row[]; wallet: Row | null; wallet_transactions: Row[];
+  trainer_bookings: Row[];
   ai: { runs: number; tokens: number; last_at: string | null; rated_unhelpful: number; chat_messages: number; last_chat_at: string | null };
   ai_control: Row | null; ai_programs: Row[]; ai_recommendations: Row[]; ai_memories: Row[]; trainer: TrainerBlock | null;
   social: { following: number | null; followers: number | null };
@@ -86,7 +86,6 @@ export default function User360() {
         <ActionButton entity="member" entityId={id!} op="profile.update" label="Edit profile" initial={d.profile} variant="secondary" />
         <ActionButton entity="member" entityId={id!} op="fitness.update" label="Edit fitness profile" initial={d.fitness_profile} variant="secondary" />
         <ActionButton entity="member" entityId={id!} op="phone.change" label="Change phone" />
-        <ActionButton entity="member" entityId={id!} op="wallet.adjust" label="Wallet credit / debit" initial={{ direction: 'credit' }} />
         <ActionButton entity="member" entityId={id!} op="account.delete" label="Delete account" variant="danger" />
       </div>
 
@@ -249,17 +248,6 @@ export default function User360() {
               { key: 't', label: 'Status', render: b => <StatusPill status={String(b.status)} /> },
             ]} />
           </section>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <Text variant="subtitle" className="mb-2">Wallet</Text>
-              {d.wallet ? <><Field label="Balance">{inr(Number(d.wallet.balance_inr))}</Field><Field label="Earned">{inr(Number(d.wallet.lifetime_earned_inr))}</Field><Field label="Spent">{inr(Number(d.wallet.lifetime_spent_inr))}</Field></> : <Text tone="muted">No wallet.</Text>}
-              {d.wallet_transactions.slice(0, 10).map(t => (
-                <Field key={String(t.id)} label={when(t.created_at as string)}>
-                  {show(t.description ?? t.transaction_type)} · {t.direction === 'debit' ? '−' : '+'}{inr(Number(t.amount_inr))}
-                </Field>
-              ))}
-            </Card>
-          </div>
         </div>
       ) : null}
 

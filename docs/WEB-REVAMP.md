@@ -130,5 +130,5 @@ Keep every existing route working: redirect old paths to new ones where they mov
 ## Verification
 
 - **Real backend:** `cd /home/user/gymmigo-backend && E2E_KEEP=1 scripts/e2e.sh` leaves a real API and PostgreSQL running; the script prints the URL. Run the web portal against it with `VITE_API_URL=<that>/api/v1 npm run dev`. Sign in with the review phone 1234567890 and OTP 123456.
-- **Browser runs:** drive pages with Playwright, using Chromium at `/opt/pw-browsers/chromium`. Take screenshots into `docs/web-previews/<area>/`, at desktop 1440×900 and mobile 390×844, light and dark, and look at them.
+- **Browser runs:** drive pages with Playwright, using Chromium at `/opt/pw-browsers/chromium`. Take screenshots into `docs/web-previews/<area>/` (local only, not committed), at desktop 1440×900 and mobile 390×844, light and dark, and look at them.
 - **Flow tests:** `e2e/` (Playwright test) covers sign-in, onboarding, Home Gym/Sports, Activity detail, Run Club spectate, rooms create/join, follow, Migo plan create → approve → log day, and profile theme switching.

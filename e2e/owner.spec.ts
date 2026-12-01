@@ -91,10 +91,10 @@ test('a new owner lists a gym, then every manage section renders', async ({ page
     if (section === 'Analytics') await expect(page.getByText('Clubs', { exact: true })).toHaveCount(0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/owner-${section.toLowerCase()}.png`, fullPage: true });
   }
-  // Finance: products carry GST/HSN/stock; the invoice builder previews totals like the app.
-  await page.goto(`${base}/finance`);
-  await page.getByRole('button', { name: 'Products', exact: true }).click();
-  await page.getByRole('button', { name: /Create Product/ }).click();
+  // Products (POS) carry GST/HSN/stock; the invoice builder in Money previews totals like the app.
+  await page.goto(`${base}/pos`);
+  await page.getByRole('tab', { name: 'Products & stock' }).click();
+  await page.getByRole('button', { name: 'Add product' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByLabel('Name').fill('Whey 1kg');
   await sheet.getByLabel('Price').fill('2400');
@@ -103,7 +103,10 @@ test('a new owner lists a gym, then every manage section renders', async ({ page
   await sheet.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Whey 1kg')).toBeVisible();
   await expect(page.getByText(/5 in stock/)).toBeVisible();
-  await page.getByRole('button', { name: 'Invoices', exact: true }).click();
+  // The old Finance link opens Money on its invoices view.
+  await page.goto(`${base}/finance`);
+  await page.waitForURL(/\/billing\?view=ledger$/);
+  await expect(page.getByRole('heading', { name: 'Money' })).toBeVisible();
   await page.getByRole('button', { name: /Generate Invoice/ }).click();
   const inv = page.getByRole('dialog');
   await inv.getByLabel('Product').selectOption({ index: 1 }); // the only product: Whey 1kg

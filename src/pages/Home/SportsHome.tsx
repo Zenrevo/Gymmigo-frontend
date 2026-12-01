@@ -49,7 +49,7 @@ export function RunClubCard() {
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button label="Open today's map" size="md" to="/app/run-club" />
+        <Button label="Open today's map" size="md" to="/app/run-together" />
         <Button label="Run together" size="md" variant="secondary" to="/app/run-together" />
       </div>
     </Card>

@@ -9,6 +9,8 @@ export type Invoice = {
   items: { description: string; quantity: number; rate: number; amount: number; gst_rate?: number | null; hsn?: string | null }[];
   payments?: { id: string; amount: number; method: string; reference: string | null; paid_at: string | null }[];
   share_url?: string | null;
+  /** Public "Pay now" page (online payment, full or part). */
+  pay_url?: string | null;
 };
 export type Product = { id: string; name: string; price: number; category: string; gst_rate: number | null; hsn: string | null; track_stock: boolean; stock_qty: number; low_stock_at: number; low_stock: boolean; is_active: boolean };
 

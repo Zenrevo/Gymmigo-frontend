@@ -1201,7 +1201,7 @@ const MembersTab = () => {
                         <div className="flex items-center gap-2">
                           <button onClick={e => { 
                               e.stopPropagation(); 
-                              navigate('../finance', { 
+                              navigate('../billing?view=ledger', { 
                                 state: { 
                                   memberId: m.user_id,
                                   memberName: m.user_name,

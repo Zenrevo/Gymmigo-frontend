@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Award, BadgeCheck, CalendarCheck, CheckCircle2, Clock, Home, Languages, MapPin, Star, Users, Video } from 'lucide-react';
-import { AppBar, Avatar, Badge, Button, Card, EmptyState, ErrorState, ProgressSteps, SectionHeader, Sheet, Skeleton, StatTile, Text, TextArea, cn, useToast } from '../../components/kit';
+import { useQuery } from '@tanstack/react-query';
+import { Award, BadgeCheck, Banknote, CalendarCheck, CreditCard, CheckCircle2, Clock, Home, Languages, MapPin, Star, Users, Video } from 'lucide-react';
+import { AppBar, Avatar, Badge, Button, Card, EmptyState, ErrorState, ProgressSteps, SectionHeader, SelectableCard, Sheet, Skeleton, StatTile, Text, TextArea, cn, useToast } from '../../components/kit';
 import { discoveryApi } from '../../api/discovery';
+import { paymentsApi } from '../../payments/api';
+import { openCheckout } from '../../payments/checkout';
 import { getApiErrorMessage } from '../../utils/api';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- trainer payloads are untyped */
@@ -18,6 +21,15 @@ function BookingSheet({ trainer, pkg, open, onClose }: { trainer: any; pkg: any 
   const [date, setDate] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [payMethod, setPayMethod] = useState<'cash' | 'online'>('cash');
+  const online = useQuery({
+    queryKey: ['payments', 'availability', 'trainer', trainer.id],
+    queryFn: () => paymentsApi.availability({ trainer_id: trainer.id }),
+    enabled: open,
+    staleTime: 60_000,
+  });
+  const canPayOnline = !!online.data?.online;
+  const payOnline = payMethod === 'online' && canPayOnline;
   const [dates] = useState(() =>
     Array.from({ length: 14 }, (_, i) => {
       const d = new Date();
@@ -37,6 +49,11 @@ function BookingSheet({ trainer, pkg, open, onClose }: { trainer: any; pkg: any 
   const submit = async () => {
     setSubmitting(true);
     try {
+      if (payOnline) {
+        const order = await paymentsApi.payTrainer({ trainer_id: trainer.id, package_id: pkg?.id || null, start_date: date, user_notes: notes.trim() || undefined });
+        await openCheckout(order);
+        return;
+      }
       await discoveryApi.bookTrainer({ trainer_id: trainer.id, package_id: pkg?.id || null, start_date: date, user_notes: notes.trim() || undefined } as any);
       setStep(4);
     } catch (err) {
@@ -51,7 +68,7 @@ function BookingSheet({ trainer, pkg, open, onClose }: { trainer: any; pkg: any 
     step === 4 ? (
       <Button label="Back to Home" fullWidth to="/app/dashboard" />
     ) : step === 3 ? (
-      <Button label="Send request" loading={submitting} fullWidth onClick={submit} />
+      <Button label={payOnline ? `Pay ${inr(amount)} & send request` : 'Send request'} loading={submitting} fullWidth onClick={submit} />
     ) : (
       <Button label="Continue" disabled={step === 1 && !date} fullWidth onClick={() => setStep(step + 1)} />
     );
@@ -104,16 +121,22 @@ function BookingSheet({ trainer, pkg, open, onClose }: { trainer: any; pkg: any 
               {inr(amount)}
             </Text>
           </div>
-          <Text variant="footnote" tone="muted">
-            Pay in cash: hand {inr(amount)} to {trainer.full_name} directly once they accept. Nothing is charged online.
-          </Text>
         </Card>
-      ) : (
+      ) : null}
+      {step === 3 ? (
+        <div className="mt-4 flex flex-col gap-2" role="radiogroup" aria-label="Payment method">
+          <SelectableCard icon={Banknote} title="Cash to the trainer" selected={!payOnline} onSelect={() => setPayMethod('cash')}
+            description={`Hand ${inr(amount)} to ${trainer.full_name} once they accept.`} />
+          <SelectableCard icon={CreditCard} title="Pay online now" selected={payOnline} disabled={!canPayOnline} onSelect={() => setPayMethod('online')}
+            badge={online.isLoading || canPayOnline ? undefined : 'Not available'}
+            description={canPayOnline ? 'UPI or card. If they decline or don’t reply within 48 hours, you’re refunded in full.' : 'This trainer takes cash only for now.'} />
+        </div>
+      ) : step === 4 ? (
         <div className="flex flex-col items-center gap-3 py-4 text-center">
           <CheckCircle2 size={48} className="text-success" aria-hidden />
           <Text tone="muted">{trainer.full_name} will review your request. Once they accept, pay them in cash and book your sessions from Home.</Text>
         </div>
-      )}
+      ) : null}
     </Sheet>
   );
 }

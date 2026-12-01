@@ -104,7 +104,7 @@ export function ActionSheet({ entity, entityId, op, itemId, initial, title, onCl
 }
 
 // Toggles that must always be sent (their meaning depends on being explicit).
-const CUSTOM_ALWAYS = new Set(['gym:member.payment', 'trainer:booking.payment', 'gym:member.accept', 'member:ai.control', 'member:wallet.adjust']);
+const CUSTOM_ALWAYS = new Set(['gym:member.payment', 'trainer:booking.payment', 'gym:member.accept', 'member:ai.control']);
 
 function Field({ f, value, onChange }: { f: FieldSpec; value: string | boolean; onChange: (v: string | boolean) => void }) {
   const label = f.label ?? pretty(f.name);

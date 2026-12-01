@@ -13,31 +13,36 @@ const OverviewTab = () => {
   const { gym, gymId } = useGym();
 
   // Gym QR state
-  const [qrData, setQrData] = useState<{ qr_payload: string; gym_id?: string } | null>(null);
+  const [qrData, setQrData] = useState<{ qr_payload: string; poster_payload?: string; has_location?: boolean; refresh_seconds?: number; gym_id?: string } | null>(null);
   const [qrLoading, setQrLoading] = useState(true);
   const [qrFullscreen, setQrFullscreen] = useState(false);
 
-  // Fetch daily QR
+  // Live check-in code: changes every 10 minutes, so refresh it while the page is open.
   useEffect(() => {
+    if (!gymId) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let alive = true;
     const fetchQR = async () => {
-      if (!gymId) return;
-      setQrLoading(true);
       try {
         const res = await api.get(`/gym-owner/gyms/${gymId}/daily-qr`);
+        if (!alive) return;
         setQrData(res.data.data);
+        timer = setTimeout(fetchQR, Math.max(30, res.data.data?.refresh_seconds ?? 60) * 1000);
       } catch (err) {
-        console.error('Failed to fetch daily QR:', err);
+        console.error('Failed to fetch check-in QR:', err);
+        if (alive) timer = setTimeout(fetchQR, 60_000);
       } finally {
-        setQrLoading(false);
+        if (alive) setQrLoading(false);
       }
     };
     fetchQR();
+    return () => { alive = false; clearTimeout(timer); };
   }, [gymId]);
 
 
 
   const downloadQR = () => {
-    const svg = document.getElementById('daily-qr-svg');
+    const svg = document.getElementById('poster-qr-svg');
     if (!svg) return;
     const svgData = new XMLSerializer().serializeToString(svg);
     const canvas = document.createElement('canvas');
@@ -51,9 +56,9 @@ const OverviewTab = () => {
       ctx!.fillStyle = '#000000';
       ctx!.font = 'bold 18px Inter, sans-serif';
       ctx!.textAlign = 'center';
-      ctx!.fillText(`${gym?.gym?.name || 'Gym'} — Check-in QR`, 300, 580);
+      ctx!.fillText(`${gym?.gym?.name || 'Gym'} — Check-in poster`, 300, 580);
       const link = document.createElement('a');
-      link.download = `gym-qr-checkin.png`;
+      link.download = `gym-checkin-poster.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     };
@@ -185,7 +190,7 @@ const OverviewTab = () => {
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={downloadQR} title="Download QR"
+              <button onClick={downloadQR} title="Download poster QR"
                 className="p-2 rounded-lg bg-surface-raised border border-border hover:bg-surface-sunken text-ink-muted hover:text-ink transition-all">
                 <Download size={14} />
               </button>
@@ -214,14 +219,23 @@ const OverviewTab = () => {
               </div>
               <div className="text-center space-y-1">
                 <p className="text-xs text-ink-subtle">
-                  Members scan this code to check in automatically
+                  Show this on a screen at the desk. It changes every 10 minutes, so a photo of it stops working.
                 </p>
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                  <p className="text-[10px] font-bold text-success uppercase tracking-widest">
-                    Never expires — print it once
-                  </p>
+                  <p className="text-[10px] font-bold text-success uppercase tracking-widest">Live code</p>
                 </div>
+                <p className="text-[11px] text-ink-subtle">
+                  The download is a fixed poster code: members can use it only when their phone shows they're at the gym.
+                </p>
+                {qrData.has_location === false ? (
+                  <p className="text-[11px] font-semibold text-warning">Add your gym's map pin in Settings so poster check-ins can be checked.</p>
+                ) : null}
+                {qrData.poster_payload ? (
+                  <div className="hidden" aria-hidden="true">
+                    <QRCodeSVG id="poster-qr-svg" value={qrData.poster_payload} size={500} level="M" bgColor="#ffffff" fgColor="#000000" />
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : (
