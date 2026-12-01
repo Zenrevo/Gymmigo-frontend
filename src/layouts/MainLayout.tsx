@@ -16,6 +16,9 @@ import { usePageTitle } from './usePageTitle';
 import { gymIcon as GymIcon, gymNav, isActive, roleNav, type NavItem } from './navConfig';
 import { useSidebarCollapsed } from './useSidebarCollapsed';
 import AppErrorBoundary from '../components/AppErrorBoundary';
+import LogSheet from '../components/logs/LogSheet';
+import { CoinsChip, EdgeHandle, TaskStrip, TodayButton, TodayPanel } from '../features/today/TodayLayer';
+import { InstallBanner } from '../features/pwa/InstallBanner';
 
 /**
  * App shell, mirroring the mobile app:
@@ -35,6 +38,7 @@ export default function MainLayout() {
   const [gymBranding, setGymBranding] = useState<{ id: string; name: string; logo?: string | null } | null>(null);
 
   const role = user?.active_role;
+  const onMemberHome = role === 'user' && location.pathname === '/app/dashboard';
   const isOwner = role === 'gym_owner' || role === 'gym_manager';
   const gymMatch = location.pathname.match(/\/app\/gym-owner\/gyms\/([^/\s]+)/);
   const activeGymId = isOwner && gymMatch ? gymMatch[1] : null;
@@ -263,14 +267,21 @@ export default function MainLayout() {
                 className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:bg-surface-sunken sm:inline-flex lg:hidden">
                 <Search size={18} aria-hidden />
               </button>
+              {role === 'user' ? (
+                <>
+                  <CoinsChip />
+                  <TodayButton />
+                </>
+              ) : null}
               <UpdatesMenu enabled={role === 'user'} role={role} />
               <AvatarMenu extraNav={nav.more} />
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-12 md:pt-8">
+          <main className={cn('mx-auto w-full max-w-[1200px] flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5', onMemberHome && 'pb-[calc(176px+env(safe-area-inset-bottom))]', ' md:px-8 md:pb-12 md:pt-8')}>
             <Suspense fallback={<PageLoader />}>
               <AppErrorBoundary resetKey={location.pathname}>
+                {role === 'user' ? <InstallBanner /> : null}
                 <Outlet />
               </AppErrorBoundary>
             </Suspense>
@@ -334,6 +345,14 @@ export default function MainLayout() {
           }}
         />
         <QuickSwitcher nav={allNav} isMember={role === 'user'} />
+        {role === 'user' ? (
+          <>
+            <LogSheet />
+            <TodayPanel />
+            {location.pathname.startsWith('/app/migo') ? null : <EdgeHandle />}
+            {onMemberHome ? <TaskStrip /> : null}
+          </>
+        ) : null}
       </div>
   );
 }

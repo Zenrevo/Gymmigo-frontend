@@ -11,6 +11,8 @@ import {
   Text,
 } from '../../components/kit';
 import DailyDrop from './DailyDrop';
+import { GrindMap, GymAnalyticsCard, HealthCard, TodayLogCard } from '../../features/home/HomeCards';
+import { useSearchParams } from 'react-router-dom';
 import BookingDetailModal from '../../components/BookingDetailModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import MembershipDetailView from '../Dashboard/MembershipDetailView';
@@ -64,6 +66,14 @@ export default function GymHome() {
   const [selectedMembership, setSelectedMembership] = useState<any>(null);
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [showScanner, setShowScanner] = useState(false);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get('scan') === '1') {
+      setShowScanner(true);
+      params.delete('scan');
+      setParams(params, { replace: true });
+    }
+  }, [params, setParams]);
 
   useEffect(() => {
     let live = true;
@@ -108,9 +118,7 @@ export default function GymHome() {
   }
 
   const checkedIn = Boolean(data?.current_check_in);
-  const score = stats?.daily_score?.score ?? stats?.today_score ?? 0;
   const streak = stats?.streak ?? 0;
-  const points = stats?.competition?.total_points ?? 0;
   const target = stats?.weekly_target_days ?? 4;
   const activeDays = stats?.week_active_days ?? 0;
   const nudge = stats?.daily_score?.coach_nudge || data?.ai_tagline || 'Check in, train, and keep your week moving.';
@@ -121,10 +129,6 @@ export default function GymHome() {
       <SignatureCard className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-gm-xl border border-white/10 bg-white/5">
-              <span className="t-metric text-white">{stats ? score : '–'}</span>
-              <span className="t-label-sm text-white/50">Score</span>
-            </div>
             <div>
               <Text variant="label" tone="accent">
                 Today
@@ -134,6 +138,9 @@ export default function GymHome() {
               </Text>
               <Text variant="callout" className="mt-1 max-w-xl text-white/65">
                 {nudge}
+              </Text>
+              <Text variant="caption" className="mt-2 text-white/55">
+                {checkedIn ? `Training now${data?.current_check_in?.gym_name ? ` · ${data.current_check_in.gym_name}` : ''}` : primaryGym ? 'Scan at any of your gyms' : 'Get a pass to check in'}
               </Text>
             </div>
           </div>
@@ -145,11 +152,10 @@ export default function GymHome() {
             onClick={() => setShowScanner(true)}
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {[
-            { icon: Trophy, value: activeDays, label: 'Active days' },
-            { icon: Flame, value: streak, label: 'Streak' },
-            { icon: Award, value: points, label: 'Points' },
+            { icon: Flame, value: streak, label: 'Day streak' },
+            { icon: Trophy, value: `${activeDays}/${target}`, label: 'This week' },
           ].map(s => (
             <div key={s.label} className="rounded-gm-md border border-white/10 bg-white/5 p-3">
               <s.icon size={15} className="mb-1.5 text-[#FF8A65]" />
@@ -171,18 +177,14 @@ export default function GymHome() {
         </div>
       </SignatureCard>
 
-      {primaryGym ? (
-        <ListGroup>
-          <ListItem icon={Trophy} title="My memberships" subtitle={`${streak} day streak`} to="/app/memberships" chevron />
-          <ListItem icon={Award} title="My FitCard" subtitle="Your fitness identity card" to="?social=true&socialTab=profile" chevron />
-          <ListItem icon={Users} title="Social feed" subtitle="Buddies and posts" to="?social=true&socialTab=feed" chevron />
-        </ListGroup>
-      ) : null}
-
       <DailyDrop />
+      <TodayLogCard />
+      <GymAnalyticsCard streak={streak} />
+      <HealthCard />
+      <GrindMap heatmap={stats?.heatmap ?? []} />
 
       <section className="flex flex-col gap-3">
-        <SectionHeader label="Active memberships" meta={groups.length ? `${groups.length}` : undefined} />
+        <SectionHeader label="My active pass" meta={groups.length ? `${groups.length}` : undefined} />
         {loading ? (
           <Skeleton className="h-24" />
         ) : groups.length ? (
@@ -266,6 +268,14 @@ export default function GymHome() {
           </ListGroup>
         </section>
       ) : null}
+
+      <section className="flex flex-col gap-3">
+        <SectionHeader label="Perks" />
+        <div className="grid grid-cols-2 gap-3">
+          <ListItem icon={Award} title="Social FitCard" subtitle="Share your stats" to="?social=true&socialTab=profile" chevron />
+          <ListItem icon={Users} title="Migo Coins" subtitle="Earn by logging" to="/app/coins" chevron />
+        </div>
+      </section>
 
       <div data-theme="dark">
         <QRScannerModal isOpen={showScanner} onClose={() => setShowScanner(false)} onSuccess={() => reload()} />

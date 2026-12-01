@@ -5,11 +5,12 @@ export type MdBlock =
   | { kind: 'heading'; level: number; text: string }
   | { kind: 'bullet'; text: string; ordinal: string | null; indent: boolean }
   | { kind: 'paragraph'; text: string }
-  | { kind: 'quote'; text: string }
   | { kind: 'meter'; value: number; max: number; label: string }
   | { kind: 'image'; url: string; alt: string }
   | { kind: 'table'; headers: string[]; rows: string[][] }
-  | { kind: 'stats'; label: string | null; items: string[] };
+  | { kind: 'stats'; label: string | null; items: string[] }
+  | { kind: 'check'; text: string; done: boolean }
+  | { kind: 'callout'; label: string | null; text: string };
 
 const METER = /\[METER:\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)\s*:\s*([^\]]+)\]/i;
 const IMAGE = /^!\[([^\]]*)\]\((\S+?)\)$/;
@@ -85,12 +86,19 @@ export function parseMarkdown(content: string): MdBlock[] {
       out.push({ kind: 'rule' });
       continue;
     }
+    const check = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/.exec(line);
+    if (check) {
+      out.push({ kind: 'check', text: check[2], done: check[1].toLowerCase() === 'x' });
+      continue;
+    }
     if (/^>\s?/.test(t)) {
       const parts: string[] = [];
       while (i < lines.length && /^>\s?/.test(lines[i].trim())) parts.push(lines[i++].trim().replace(/^>\s?/, ''));
       i--;
-      const text = parts.join(' ').trim();
-      if (text) out.push({ kind: 'quote', text });
+      const joined = parts.join(' ').trim();
+      const label = /^\**(Tip|Note|Why|Heads up|Warning)\**:\**\s*/i.exec(joined);
+      const text = label ? joined.slice(label[0].length) : joined;
+      if (text) out.push({ kind: 'callout', label: label ? label[1] : null, text });
       continue;
     }
     const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Dumbbell, Target, Utensils, Zap } from 'lucide-react';
 import { Badge, Button, Card, Chip, EmptyState, SectionHeader, Sheet, Skeleton, Text, TextField, useToast } from '../../components/kit';
@@ -26,6 +27,7 @@ const MOTIVATION = [
 
 /** Migo AI "Daily Drop" on the member Home: today's saved AI plans, or a quick check-in that builds one. */
 export default function DailyDrop() {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -67,7 +69,7 @@ export default function DailyDrop() {
 
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader label="Daily drop" meta={<Badge label="Migo AI" tone="accent" />} />
+      <SectionHeader label="Migo · today" meta="See plan" onMeta={() => navigate("/app/migo-today")} />
       {loading ? (
         <Skeleton className="h-36" />
       ) : !profile.data ? (

@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Apple, ArrowUp, Camera, Dumbbell, Lock, Sparkles, Trash2, Trophy, X } from 'lucide-react';
+import { Apple, ArrowUp, BarChart3, Building2, Camera, Dumbbell, Lock, Trash2, X } from 'lucide-react';
 import { IconButton, SegmentedControl, Spinner, Text, confirmDialog } from '../../components/kit';
 import { Markdown } from '../../components/migo/Markdown';
 import { ExerciseStrip, VideoStrip } from '../../components/migo/MediaStrips';
-import { sendChat } from '../../api/ai';
+import { sendChat, type MigoAction } from '../../api/ai';
+import { ActionBar, QuickReplies } from '../../components/migo/ActionBar';
 import { sanitizeAssistantText } from '../../utils/assistantSanitizer';
 import { useAuth } from '../../context/AuthContext';
 import type { ChatMedia } from '../../types/ai';
 import TrainingPlansView from './TrainingPlansView';
 
-type Message = { id: string; role: 'user' | 'model'; content: string; at: Date; media?: ChatMedia; imageUrl?: string; error?: boolean };
+type Message = { id: string; role: 'user' | 'model'; content: string; at: Date; media?: ChatMedia; imageUrl?: string; error?: boolean; actions?: MigoAction[]; quickReplies?: string[] };
 type Tab = 'chat' | 'plans';
 
 const SHORTCUTS = [
-  { label: 'Generate workout', icon: Dumbbell, prompt: "Generate today's workout on basis of my previous sessions or fitness profile." },
-  { label: 'Fuel plan', icon: Apple, prompt: 'Suggest a personalized meal plan and diet advice for my fitness goals.' },
-  { label: 'Recovery check', icon: Trophy, prompt: 'Based on my recent sessions, how recovered am I and what should I train today?' },
-  { label: 'Form guide', icon: Sparkles, prompt: 'How do I perform a perfect barbell squat and Romanian deadlift (RDL) with correct form?' },
+  { label: 'Train today', icon: Dumbbell, prompt: 'What should I train today? Use my check-ins, plan and recovery.' },
+  { label: 'Meals today', icon: Apple, prompt: 'Plan my meals for today for my goal, and tell me what I have logged so far.' },
+  { label: 'My week', icon: BarChart3, prompt: 'How did my week go? Check-ins, workouts, meals and what to fix next week.' },
+  { label: 'Find a gym', icon: Building2, prompt: 'Find a good gym near me that fits my goal and budget.' },
 ];
 
 const time = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -98,7 +99,7 @@ function CoachChat() {
         const res = await sendChat(payload, { onText: t => setStreaming(t), onMedia: m => setStreamMedia(m) });
         const reply = sanitizeAssistantText(res.text || 'No response.');
         if (isLimit(reply)) setLimited(true);
-        setMessages(prev => [...prev, { id: `m${Date.now()}`, role: 'model', content: reply, at: new Date(), media: res.media }]);
+        setMessages(prev => [...prev, { id: `m${Date.now()}`, role: 'model', content: reply, at: new Date(), media: res.media, actions: res.actions, quickReplies: res.quickReplies }]);
       } catch {
         setMessages(prev => [
           ...prev,
@@ -190,13 +191,18 @@ function CoachChat() {
             </Text>
             <Text variant="display">Hey {firstName}!</Text>
             <Text tone="muted" className="max-w-lg">
-              Ask about workouts, food, form or recovery. Migo knows your profile and history. Tap a quick consultation above to start.
+              Migo knows your profile and history. Ask about training, meals, your week or gyms near you. Migo can log things, open pages and book for you, with your OK.
             </Text>
           </div>
         ) : (
           <div className="flex flex-col gap-5 py-2">
-            {messages.map(m => (
-              <MessageView key={m.id} m={m} />
+            {messages.map((m, idx) => (
+              <div key={m.id} className="flex flex-col gap-2">
+                <MessageView m={m} onSay={t => void send(t)} />
+                {idx === messages.length - 1 && !loading && m.role === 'model' && m.quickReplies?.length ? (
+                  <QuickReplies replies={m.quickReplies} onPick={t => void send(t)} disabled={limited} />
+                ) : null}
+              </div>
             ))}
             {loading ? (
               streaming ? (
@@ -267,7 +273,7 @@ function CoachChat() {
   );
 }
 
-function MessageView({ m, live }: { m: Message; live?: boolean }) {
+function MessageView({ m, live, onSay }: { m: Message; live?: boolean; onSay?: (text: string) => void }) {
   if (m.role === 'user') {
     return (
       <div className="flex flex-col items-end gap-1">
@@ -292,6 +298,7 @@ function MessageView({ m, live }: { m: Message; live?: boolean }) {
         <Markdown content={m.content} />
         {exercises.length ? <ExerciseStrip exercises={exercises} /> : null}
         {videos.length ? <VideoStrip videos={videos} /> : null}
+        {m.actions?.length && onSay ? <ActionBar actions={m.actions} onSay={onSay} /> : null}
         <Text variant="caption" tone="subtle">
           {live ? 'Typing…' : time(m.at)}
         </Text>

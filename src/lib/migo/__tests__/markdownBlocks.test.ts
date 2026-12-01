@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { describe, test, expect, it } from 'vitest';
 import { parseMarkdown, plainTitle } from '../markdownBlocks';
 
 const diet = `[METER:8/10:Diet Quality Score]
@@ -47,7 +47,17 @@ test('plan titles never show table headers or meter tags', () => {
 
 test('quote lines become one quote block', () => {
   expect(parseMarkdown('> Keep 1–2 reps in reserve\n> on every set.\nDone')).toEqual([
-    { kind: 'quote', text: 'Keep 1–2 reps in reserve on every set.' },
+    { kind: 'callout', label: null, text: 'Keep 1–2 reps in reserve on every set.' },
     { kind: 'paragraph', text: 'Done' },
   ]);
+});
+
+describe('Migo v3 blocks', () => {
+  it('reads checklists and labelled callouts', () => {
+    expect(parseMarkdown('- [ ] Squats 3×8\n- [x] Warm up')).toEqual([
+      { kind: 'check', text: 'Squats 3×8', done: false },
+      { kind: 'check', text: 'Warm up', done: true },
+    ]);
+    expect(parseMarkdown('> **Tip:** Sleep 8 hours\n> before leg day')).toEqual([{ kind: 'callout', label: 'Tip', text: 'Sleep 8 hours before leg day' }]);
+  });
 });

@@ -36,6 +36,10 @@ const ProfileDetailsPage = lazy(() => import('./pages/Onboarding/ProfileDetailsP
 const LocationPage = lazy(() => import('./pages/Onboarding/LocationPage'));
 const PublicFitCard = lazy(() => import('./pages/Public/PublicFitCard'));
 const HomePage = lazy(() => import('./pages/Home/HomePage'));
+const CoinsPage = lazy(() => import('./pages/Member/CoinsPage'));
+const DayPage = lazy(() => import('./pages/Member/DayPage'));
+const MyAnalyticsPage = lazy(() => import('./pages/Member/MyAnalyticsPage'));
+const MigoTodayPage = lazy(() => import('./pages/Member/MigoTodayPage'));
 const Discovery = lazy(() => import('./pages/Discovery/Discovery'));
 const GymProfile = lazy(() => import('./pages/Discovery/GymProfile'));
 const TrainerProfile = lazy(() => import('./pages/Discovery/TrainerProfile'));
@@ -133,6 +137,10 @@ const AppRoutes = () => (
     <Route path="/app" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
       <Route index element={<Navigate to="/app/dashboard" replace />} />
       <Route path="dashboard" element={<HomePage />} />
+      <Route path="coins" element={<CoinsPage />} />
+      <Route path="day/:date" element={<DayPage />} />
+      <Route path="my-analytics" element={<MyAnalyticsPage />} />
+      <Route path="migo-today" element={<MigoTodayPage />} />
       <Route path="discovery" element={<Discovery />} />
       <Route path="gyms/:gymId" element={<GymProfile />} />
       <Route path="trainers/:trainerId" element={<TrainerProfile />} />
