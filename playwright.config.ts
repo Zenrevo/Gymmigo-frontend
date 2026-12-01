@@ -12,6 +12,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'off',
     ...devices['Desktop Chrome'],
+    timezoneId: 'Asia/Kolkata', // members' days are India days (app, API and these tests agree)
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : undefined,
   },
   webServer: {

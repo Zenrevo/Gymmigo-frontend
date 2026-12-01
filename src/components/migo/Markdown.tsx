@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import { Meter } from '../kit';
 import { isWebUrl, openExternal } from '../../lib/migo/links';
 import { parseMarkdown } from '../../lib/migo/markdownBlocks';
@@ -91,6 +92,47 @@ function TableCards({ headers, rows }: { headers: string[]; rows: string[][] }) 
   );
 }
 
+/** A checklist line the member can tick while they go (local only). */
+function CheckRow({ text, done: initial }: { text: string; done: boolean }) {
+  const [done, setDone] = useState(initial);
+  return (
+    <button type="button" role="checkbox" aria-checked={done} onClick={() => setDone(d => !d)} className="flex min-h-[36px] items-start gap-2.5 text-left">
+      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-gm-xs border-2 ${done ? 'border-accent bg-accent text-white' : 'border-border-strong'}`}>
+        {done ? <Check size={13} strokeWidth={3} aria-hidden /> : null}
+      </span>
+      <span className={`min-w-0 flex-1 ${done ? 'opacity-55 [&_p]:line-through' : ''}`}>
+        <Inline line={text} />
+      </span>
+    </button>
+  );
+}
+
+/** A small table (up to 3 short columns) as an aligned grid; scrolls sideways inside itself if it must. */
+function SmallTable({ headers, rows }: { headers: string[]; rows: string[][] }) {
+  const cols = `minmax(0,1.4fr) repeat(${headers.length - 1}, minmax(0,1fr))`;
+  return (
+    <div className="overflow-hidden rounded-gm-lg border border-border">
+      <div className="grid gap-2 bg-surface-sunken px-3 py-2" style={{ gridTemplateColumns: cols }}>
+        {headers.map((h, i) => (
+          <span key={i} className={`t-label-sm text-ink-subtle ${i ? 'text-right' : ''}`}>{h}</span>
+        ))}
+      </div>
+      {rows.map((r, ri) => (
+        <div key={ri} className="grid gap-2 border-t border-border px-3 py-2" style={{ gridTemplateColumns: cols }}>
+          {headers.map((_, ci) => (
+            <span key={ci} className={`min-w-0 break-words ${ci ? 'text-right' : ''}`}>
+              <Inline line={r[ci] ?? ''} className={ci ? 't-callout' : 't-callout font-semibold'} />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const isSmallTable = (headers: string[], rows: string[][]) =>
+  headers.length >= 2 && headers.length <= 3 && rows.every(r => r.every(c => c.length <= 24));
+
 /** Migo's markdown: headings, lists, tables (row cards), [METER] scores, images and "Totals: a | b" chips. */
 export function Markdown({ content }: { content: string }) {
   return (
@@ -119,7 +161,9 @@ export function Markdown({ content }: { content: string }) {
               <img key={i} src={b.url} alt={b.alt} loading="lazy" className="aspect-[4/3] w-full rounded-gm-lg bg-surface-sunken object-cover" />
             ) : null;
           case 'table':
-            return <TableCards key={i} headers={b.headers} rows={b.rows} />;
+            return isSmallTable(b.headers, b.rows) ? <SmallTable key={i} headers={b.headers} rows={b.rows} /> : <TableCards key={i} headers={b.headers} rows={b.rows} />;
+          case 'check':
+            return <CheckRow key={i} text={b.text} done={b.done} />;
           case 'stats':
             return (
               <div key={i} className="flex flex-col gap-1">
@@ -133,9 +177,10 @@ export function Markdown({ content }: { content: string }) {
                 </div>
               </div>
             );
-          case 'quote':
+          case 'callout':
             return (
-              <div key={i} className="rounded-r-xl border-l-[3px] border-accent bg-accent-soft/60 px-3.5 py-2.5">
+              <div key={i} className={`flex flex-col gap-0.5 rounded-gm-md border-l-[3px] px-3.5 py-2.5 ${b.label && /warn|heads/i.test(b.label) ? 'border-warning bg-warning-soft' : 'border-accent bg-accent-soft/60'}`}>
+                {b.label ? <span className="t-label-sm text-accent-text">{b.label}</span> : null}
                 <Inline line={b.text} />
               </div>
             );

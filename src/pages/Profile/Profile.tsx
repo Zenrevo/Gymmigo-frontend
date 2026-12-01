@@ -36,6 +36,7 @@ import {
   ListItem,
   SegmentedControl,
   Sheet,
+  Toggle,
   Skeleton,
   Text,
   cn,
@@ -59,6 +60,7 @@ import {
 import { FitCardPass } from '../../components/profile/FitCardPass';
 import { fitnessQrPayload, pickFitnessCardCode } from '../../components/profile/fitcard';
 import { AddressesSheet, EditProfileSheet, MigoSetupSheet } from './ProfileSheets';
+import { todayUi } from '../../features/today/today';
 import { EMPTY_FITNESS, humanize, type FitnessProfile } from './fitness';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- profile/membership payloads are untyped */
@@ -160,6 +162,7 @@ export default function Profile() {
   const toast = useToast();
   const qc = useQueryClient();
   const isMember = user?.active_role === 'user';
+  const todayHandle = todayUi.use(s => s.handleVisible);
 
   const profile = useProfileMe();
   const addresses = useAddresses();
@@ -395,6 +398,12 @@ export default function Profile() {
             <>
               <Group label="Fitness tools">
                 <ListItem icon={QrCode} title="Fitness QR & share" subtitle="Show your FitCard QR" onClick={() => setQrOpen(true)} />
+                <ListItem
+                  icon={Sparkles}
+                  title="Today button"
+                  subtitle="The orange tab on the screen edge that opens today’s tasks"
+                  right={<Toggle checked={todayHandle} onChange={v => todayUi.set({ handleVisible: v })} label="Show the Today button" />}
+                />
               </Group>
               <Group label="Membership">
                 <ListItem icon={CreditCard} title="My memberships" to="/app/memberships" />

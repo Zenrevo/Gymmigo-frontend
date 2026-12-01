@@ -465,3 +465,14 @@
 .legal-prose p, .legal-prose li { font-size: 16px; }
 .legal-prose strong, .legal-prose b { color: var(--gm-text); }
 .legal-prose svg { color: var(--gm-text-subtle); }
+
+/* Phones (iPhone users use the website as their app): Safari zooms into any field under 16px, and a
+   stray wide child must never make the whole page scroll sideways. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select {
+    font-size: max(16px, 1em);
+  }
+}
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }

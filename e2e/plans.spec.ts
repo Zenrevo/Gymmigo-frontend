@@ -22,10 +22,8 @@ async function signIn(page: Page) {
   }
 }
 
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+// Today in India: the API checks dates against the IST calendar day.
+const todayIso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 test('plan program: create → approve → log day 1 → remove a later day → remove plan', async ({ page }) => {
   test.setTimeout(180_000);

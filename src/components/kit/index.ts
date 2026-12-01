@@ -22,6 +22,7 @@ export { Skeleton, SkeletonText } from './Skeleton';
 export { EmptyState, ErrorState } from './StateView';
 export { ProgressSteps, ProgressRing, Meter } from './Progress';
 export { BarChart, type Bar } from './BarChart';
+export { compactValue } from './compactValue';
 export { SectionHeader, AppBar, PageHeader, Divider } from './Headers';
 export { SelectableCard } from './SelectableCard';
 export { useFocusTrap, useScrollLock } from './useFocusTrap';
