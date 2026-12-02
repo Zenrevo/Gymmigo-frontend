@@ -8,6 +8,7 @@ import GymHome from './GymHome';
 import SportsHome from './SportsHome';
 import { StartChecklist } from './StartChecklist';
 import { TodayRail } from './TodayRail';
+import { ModeSwitch } from '../../components/community/ModeSwitch';
 import { HOME_MODE_KEY, readHomeMode, type HomeMode } from './homeMode';
 
 const OwnerHome = lazy(() => import('../Owner/OwnerHome'));
@@ -35,6 +36,8 @@ function MemberHome() {
   const now = new Date();
   return (
     <div className="flex flex-col gap-6">
+      {/* Phones: the Fitness | Community switch lives here (the top bar has it from tablet width up). */}
+      <ModeSwitch mode="fitness" className="md:hidden" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Text variant="label" tone="subtle">
@@ -79,7 +82,16 @@ export default function HomePage() {
   if (role === 'user') return <MemberHome />;
   if (role === 'gym_owner' || role === 'gym_manager' || role === 'trainer') {
     return (
-      <Suspense fallback={<PageLoader />}>{role === 'trainer' ? <TrainerHome /> : <OwnerHome />}</Suspense>
+      <Suspense fallback={<PageLoader />}>
+        {role === 'trainer' ? (
+          <div className="flex flex-col gap-4">
+            <ModeSwitch mode="fitness" className="md:hidden" />
+            <TrainerHome />
+          </div>
+        ) : (
+          <OwnerHome />
+        )}
+      </Suspense>
     );
   }
   return <Navigate to="/onboarding/role" replace />;

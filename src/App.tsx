@@ -24,6 +24,7 @@ import PricingPage from './pages/Public/PricingPage';
 import { activityRoutes } from './routes/activityRoutes';
 import { migoRoutes } from './routes/migoRoutes';
 import { runTogetherRoutes } from './routes/runTogetherRoutes';
+import { communityRoutes } from './routes/communityRoutes';
 import './index.css';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -160,6 +161,7 @@ const AppRoutes = () => (
       {migoRoutes}
       {activityRoutes}
       {runTogetherRoutes}
+      {communityRoutes}
       <Route path="*" element={<AppNotFound />} />
       <Route path="gym-owner/add-gym" element={<AddGymPage />} />
       <Route path="gym-owner/gyms/:gymId" element={<GymProvider><GymManageDashboard /></GymProvider>}>

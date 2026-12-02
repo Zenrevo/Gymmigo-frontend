@@ -37,6 +37,10 @@ export function webRouteFor(n: Pick<InboxItem, 'type' | 'data'>, role?: string |
     return s('share_url') && t === 'invoice_created' ? s('share_url')! : '/app/memberships';
   }
   if (t === 'program_reminder') return '/app/assistant';
+  // Community
+  if (['post_like', 'post_comment', 'comment_reply'].includes(t)) return s('post_id') ? `/app/community/p/${s('post_id')}` : '/app/community';
+  if (t.startsWith('event_') || t === 'waitlist_promoted') return s('event_id') ? `/app/community/e/${s('event_id')}` : '/app/community/events';
+  if (t.startsWith('challenge_')) return s('challenge_id') ? `/app/community/c/${s('challenge_id')}` : '/app/community/challenges';
   return null;
 }
 

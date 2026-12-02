@@ -25,6 +25,9 @@ import {
   Wallet,
   ShoppingCart,
   Bell,
+  Search,
+  Plus,
+  Target,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -143,4 +146,22 @@ export function isActive(item: NavItem, pathname: string, search = ''): boolean 
   if (pathname === path) return true;
   if (!item.exact && pathname.startsWith(`${path}/`)) return true;
   return (item.match ?? []).some(m => pathname.startsWith(m));
+}
+
+/**
+ * Community mode: its own navigation (Feed · Discover · + · Events · Me), shown under /app/community.
+ * Switch back with the Fitness | Community pill in the top bar.
+ */
+export function communityNav(): RoleNav {
+  const feed: NavItem = { key: 'c-feed', label: 'Feed', to: '/app/community', icon: Users, exact: true, match: ['/app/community/p/'] };
+  const discover: NavItem = { key: 'c-discover', label: 'Discover', to: '/app/community/discover', icon: Search };
+  const create: NavItem = { key: 'c-create', label: 'Create', to: '/app/community/new', icon: Plus, center: true };
+  const events: NavItem = { key: 'c-events', label: 'Events', to: '/app/community/events', icon: CalendarDays, match: ['/app/community/e/'] };
+  const challenges: NavItem = { key: 'c-challenges', label: 'Challenges', to: '/app/community/challenges', icon: Target, match: ['/app/community/c/'] };
+  const me: NavItem = { key: 'c-me', label: 'Me', to: '/app/community/u/me', icon: UserRound, match: ['/app/community/blocked'] };
+  return {
+    sections: [{ key: 'community', label: 'Community', items: [feed, discover, events, challenges, me] }, { key: 'create', items: [{ ...create, center: false, label: 'Create post' }] }],
+    tabs: [feed, discover, create, { ...events, match: [...(events.match ?? []), '/app/community/challenges', '/app/community/c/'] }, me],
+    more: [challenges],
+  };
 }
