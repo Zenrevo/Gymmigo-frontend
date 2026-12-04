@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Archive, Bell, Bookmark, ExternalLink, Lock, MapPin, MoreHorizontal, Pencil, Plus, Shield, UserX } from 'lucide-react';
+import { Archive, Bell, Bookmark, ExternalLink, IdCard, Lock, MapPin, MoreHorizontal, Pencil, Plus, Shield, UserX } from 'lucide-react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { communityApi, type PostKind, type ProfileTab } from '../../api/community';
@@ -14,6 +14,7 @@ import { communityKeys, useCommunityAction, useUserPosts } from '../../features/
 import { categoryLabel, compact, mergePages, storiesUrl } from '../../features/community/logic';
 import { getApiErrorMessage } from '../../utils/api';
 import { FollowButton } from '../People/PeopleBits';
+import { SocialChips } from '../../components/fitcard/UniversalCard';
 
 const FILTERS: { value: PostKind | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -115,6 +116,7 @@ export function CommunityProfilePage() {
             ))}
           </div>
         ) : null}
+        {p?.social?.length ? <SocialChips accounts={p.social} className="mt-1.5" /> : null}
         <div className="t-caption mt-1 flex flex-wrap gap-3 text-ink-subtle">
           {p?.city ? (
             <span className="inline-flex items-center gap-1">
@@ -140,6 +142,14 @@ export function CommunityProfilePage() {
           <div className="flex-1 [&>button]:w-full">
             <FollowButton user={p} size="md" />
           </div>
+          {p.fitness_card_code ? (
+            <Link
+              to={`/fitness-card/${p.fitness_card_code}`}
+              aria-label="Fitness Card"
+              className="flex h-11 w-11 items-center justify-center rounded-gm-md border border-border hover:bg-surface-sunken">
+              <IdCard size={18} />
+            </Link>
+          ) : null}
           <button
             type="button"
             aria-label="More"
@@ -154,6 +164,9 @@ export function CommunityProfilePage() {
             <Button label="Edit profile" icon={Pencil} variant="secondary" to="/app/community/edit-profile" className="flex-1" />
             <Button label="New post" icon={Plus} to="/app/community/new" className="flex-1" />
           </div>
+          <ListGroup>
+            <ListItem icon={IdCard} title="My Fitness Card" subtitle="Stats, badges, gym and socials in one shareable card" to="/app/profile/card" chevron />
+          </ListGroup>
           {p.pending_requests ? (
             <ListGroup>
               <ListItem icon={Bell} title="Follow requests" value={String(p.pending_requests)} to="/app/community/requests" chevron />

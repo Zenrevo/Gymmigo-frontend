@@ -1,4 +1,5 @@
 import api from '../utils/api';
+import type { CardPatch, UniversalCard } from '../features/fitcard/universalCard';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Json = Record<string, any>;
@@ -25,5 +26,8 @@ export const profileApi = {
     return { followers: Number(d.followers_count) || 0, following: Number(d.following_count) || 0 };
   },
   fitnessCard: async (): Promise<Json | null> => unwrap(await api.get('/fitcard/fitness-card/me')) || null,
+  /** Universal Fitness Card: colour, public sections and social accounts. Returns the updated card. */
+  updateFitnessCard: async (body: CardPatch): Promise<UniversalCard> => unwrap(await api.patch('/fitcard/fitness-card/me', body)),
+  publicFitnessCard: async (code: string): Promise<UniversalCard> => unwrap(await api.get(`/fitcard/fitness-card/${encodeURIComponent(code)}`)),
   deleteAccount: async () => unwrap(await api.delete('/auth/account')),
 };

@@ -1,3 +1,4 @@
+import type { SocialAccount, SocialProvider } from '../features/fitcard/universalCard';
 /** Community mode (backend: /api/v1/community). */
 
 export type PostKind = 'post' | 'achievement' | 'transformation' | 'challenge' | 'event' | 'group_run';
@@ -224,6 +225,9 @@ export type CommunityProfile = {
   muted?: { posts: boolean; stories: boolean };
   restricted?: boolean;
   pending_requests?: number;
+  /** Accounts on other apps (the same ones on the Fitness Profile and the Universal Fitness Card). */
+  social?: SocialAccount[];
+  fitness_card_code?: string | null;
 };
 
 export type ProfileTab = 'posts' | 'progress' | 'tagged';
@@ -245,7 +249,8 @@ export type CommunitySettings = {
   hidden_words: string[];
   filter_body_shaming: boolean;
   pending_requests?: number;
-  options?: { categories: string[]; stats: string[]; audience: AudienceRule[]; comment_policies: CommentPolicy[] };
+  social_handles?: Partial<Record<SocialProvider, string>>;
+  options?: { categories: string[]; stats: string[]; audience: AudienceRule[]; comment_policies: CommentPolicy[]; social?: { provider: SocialProvider; label: string }[] };
 };
 export type PersonRow = AuthorCard & { requested_at?: string; posts?: boolean; stories?: boolean };
 

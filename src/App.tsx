@@ -47,6 +47,7 @@ const GymProfile = lazy(() => import('./pages/Discovery/GymProfile'));
 const TrainerProfile = lazy(() => import('./pages/Discovery/TrainerProfile'));
 const SessionDetail = lazy(() => import('./pages/Dashboard/SessionDetail'));
 const Profile = lazy(() => import('./pages/Profile/Profile'));
+const MyFitnessCardPage = lazy(() => import('./pages/Profile/MyFitnessCardPage'));
 const WatchGuidePage = lazy(() => import('./pages/Devices/WatchGuidePage'));
 const MyMembershipsPage = lazy(() => import('./pages/Memberships/MyMembershipsPage'));
 const AddGymPage = lazy(() => import('./pages/Dashboard/AddGymPage'));
@@ -153,6 +154,7 @@ const AppRoutes = () => (
       <Route path="trainer/profile" element={<TrainerWorkspaceProfile />} />
       <Route path="sessions/:sessionId" element={<SessionDetail />} />
       <Route path="profile" element={<Profile />} />
+      <Route path="profile/card" element={<MyFitnessCardPage />} />
       <Route path="devices" element={<WatchGuidePage />} />
       <Route path="memberships" element={<MyMembershipsPage />} />
       <Route path="wallet-transactions" element={<Navigate to="/app/profile" replace />} />

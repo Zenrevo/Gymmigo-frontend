@@ -8,6 +8,7 @@ import { AppBar, Avatar, Button, Chip, EmptyState, ListGroup, ListItem, Skeleton
 import { communityKeys, useCommunitySettings } from '../../features/community/hooks';
 import { categoryLabel, STAT_LABEL } from '../../features/community/logic';
 import { getApiErrorMessage } from '../../utils/api';
+import { SocialHandlesEditor } from '../../components/fitcard/SocialHandlesEditor';
 
 const AUDIENCE: { value: AudienceRule; label: string }[] = [
   { value: 'everyone', label: 'Everyone' },
@@ -26,11 +27,13 @@ function useSaveSettings() {
   const toast = useToast();
   return async (patch: Partial<CommunitySettings>, ok?: string) => {
     const prev = qc.getQueryData<CommunitySettings>(communityKeys.settings);
-    if (prev) qc.setQueryData(communityKeys.settings, { ...prev, ...patch });
+    // Handles are sent as changes only, so wait for the server's merged list instead of guessing it.
+    if (prev && !patch.social_handles) qc.setQueryData(communityKeys.settings, { ...prev, ...patch });
     try {
       const data = await communityApi.updateSettings(patch);
       qc.setQueryData(communityKeys.settings, data);
       qc.invalidateQueries({ queryKey: ['community', 'profile'] });
+      if (patch.social_handles) qc.invalidateQueries({ queryKey: ['fitcard'] }).then(() => qc.invalidateQueries({ queryKey: ['profile', 'me'] }));
       if (ok) toast({ tone: 'success', title: ok });
       return true;
     } catch (e) {
@@ -208,9 +211,20 @@ export function CommunityEditProfilePage() {
         </div>
       </section>
       <Button label="Save" onClick={submit} loading={busy} fullWidth />
+      <section className="flex flex-col gap-2 border-t border-border pt-5">
+        <Text variant="label" tone="subtle">
+          Accounts on other apps
+        </Text>
+        <Text variant="caption" tone="subtle">
+          Shown on your profile and your Universal Fitness Card.
+        </Text>
+        <SocialHandlesEditor saved={q.data?.social_handles ?? EMPTY_HANDLES} busy={busy} onSave={patch => save({ social_handles: patch }, 'Accounts saved')} />
+      </section>
     </Page>
   );
 }
+
+const EMPTY_HANDLES = {};
 
 function PersonLine({ u, right }: { u: PersonRow; right: ReactNode }) {
   return (

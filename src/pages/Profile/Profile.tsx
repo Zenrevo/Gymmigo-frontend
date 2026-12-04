@@ -8,6 +8,7 @@ import {
   Building2,
   CreditCard,
   FileText,
+  IdCard,
   Flame,
   HelpCircle,
   LogOut,
@@ -58,6 +59,8 @@ import {
   useSocialCounts,
 } from '../../hooks/useProfileQueries';
 import { FitCardPass } from '../../components/profile/FitCardPass';
+import { SocialChips } from '../../components/fitcard/UniversalCard';
+import type { SocialAccount } from '../../features/fitcard/universalCard';
 import { fitnessQrPayload, pickFitnessCardCode } from '../../components/profile/fitcard';
 import { AddressesSheet, EditProfileSheet, MigoSetupSheet } from './ProfileSheets';
 import { todayUi } from '../../features/today/today';
@@ -209,7 +212,16 @@ export default function Profile() {
   const otherRoles = roles.filter(r => r.role !== user?.active_role && r.is_completed);
   const addable = ADDABLE_ROLES.filter(r => !roles.some(o => o.role === r.role));
 
-  const openCard = () => (code ? navigate(`/fitness-card/${code}`) : toast({ title: 'Your Fitness Card is getting ready.' }));
+  const openCard = () => navigate('/app/profile/card');
+  // One identity: Community counts, @username and accounts on other apps come with the fitness profile.
+  const community = (p?.community ?? null) as { username: string | null; followers: number; following: number; posts: number } | null;
+  const socialAccounts = (p?.social ?? []) as SocialAccount[];
+  const cardStat = (key: string) => {
+    const v = ((card.data as any)?.stats as { key: string; value: string }[] | undefined)?.find(x => x.key === key)?.value;
+    return v != null ? parseInt(v, 10) || 0 : null;
+  };
+  const streak = cardStat('streak') ?? fit?.current_streak ?? 0;
+  const sessions = cardStat('checkins') ?? fit?.total_check_ins ?? 0;
   const copyLink = async () => {
     if (!code) return;
     try {
@@ -284,7 +296,25 @@ export default function Profile() {
                   {isMember && code ? `ID: ${code}` : `${ROLE_LABEL[user?.active_role ?? 'user'] ?? 'Member'} account`}
                   {isMember && tierLabel ? ` · ${tierLabel}` : ''}
                 </Text>
-                {social.data ? (
+                {community?.username ? (
+                  <Text variant="callout" tone="muted" className="truncate">
+                    @{community.username}
+                  </Text>
+                ) : null}
+                {community ? (
+                  <Link
+                    to="/app/community/u/me"
+                    data-testid="follow-counts"
+                    aria-label={`${community.posts} posts, ${community.followers} followers, ${community.following} following on Community`}
+                    className="t-caption mt-1 inline-flex flex-wrap gap-1 hover:underline">
+                    <span className="text-ink">{compact(community.posts)}</span>
+                    <span className="text-ink-muted">posts ·</span>
+                    <span className="text-ink">{compact(community.followers)}</span>
+                    <span className="text-ink-muted">followers ·</span>
+                    <span className="text-ink">{compact(community.following)}</span>
+                    <span className="text-ink-muted">following</span>
+                  </Link>
+                ) : social.data ? (
                   <Link
                     to="/app/people"
                     data-testid="follow-counts"
@@ -312,14 +342,20 @@ export default function Profile() {
                 {p.bio}
               </Text>
             ) : null}
+            <SocialChips accounts={socialAccounts} className="mt-3" />
             {isMember ? (
               <div className="mt-5 flex rounded-gm-md bg-surface-sunken">
-                <ProfileStat icon={Flame} value={compact(fit?.current_streak ?? 0)} label="Streak" />
-                <ProfileStat icon={Activity} value={compact(fit?.total_check_ins ?? 0)} label="Sessions" />
+                <ProfileStat icon={Flame} value={compact(streak)} label="Streak" />
+                <ProfileStat icon={Activity} value={compact(sessions)} label="Sessions" />
               </div>
             ) : null}
           </Card>
 
+          {!isMember ? (
+            <ListGroup>
+              <ListItem icon={IdCard} title="Universal Fitness Card" subtitle="Your coaching or gym identity, QR and social accounts in one card" onClick={openCard} />
+            </ListGroup>
+          ) : null}
           {isMember ? (
             <>
               {card.isLoading ? (
@@ -397,6 +433,7 @@ export default function Profile() {
           {isMember ? (
             <>
               <Group label="Fitness tools">
+                <ListItem icon={IdCard} title="Universal Fitness Card" subtitle="Colour, public sections, social accounts, share to Story" onClick={openCard} />
                 <ListItem icon={QrCode} title="Fitness QR & share" subtitle="Show your FitCard QR" onClick={() => setQrOpen(true)} />
                 <ListItem
                   icon={Sparkles}
@@ -524,7 +561,7 @@ export default function Profile() {
         footer={
           <div className="flex gap-2">
             <Button label="Copy link" variant="secondary" fullWidth disabled={!code} onClick={copyLink} />
-            <Button label="Open FitCard" fullWidth onClick={openCard} />
+            <Button label="Open my card" fullWidth onClick={openCard} />
           </div>
         }>
         <div className="mx-auto w-fit rounded-gm-xl bg-white p-4">
