@@ -26,7 +26,12 @@ test.describe.configure({ mode: 'serial' });
 function sql(q: string, ...args: string[]): string | null {
   try {
     const vars = args.flatMap((a, i) => ['-v', `a${i + 1}=${a}`]);
-    return execFileSync('psql', ['-h', DB.host, '-p', DB.port, '-U', DB.user, DB.name, ...vars, '-tAc', q], { env: { ...process.env, PGPASSWORD: DB.password }, stdio: 'pipe' })
+    // On stdin (not -c) so psql fills in :'a1'… as safely quoted literals.
+    return execFileSync('psql', ['-h', DB.host, '-p', DB.port, '-U', DB.user, DB.name, '-v', 'ON_ERROR_STOP=1', ...vars, '-tA'], {
+      env: { ...process.env, PGPASSWORD: DB.password },
+      input: q,
+      stdio: 'pipe',
+    })
       .toString()
       .trim();
   } catch {
@@ -97,7 +102,7 @@ test.beforeAll(async ({ browser }) => {
   me = await asUser((await page.evaluate(() => localStorage.getItem('access_token')))!);
   // Start public, with nothing pending from an earlier run.
   await ok(me.api.patch('community/settings', { data: { is_private: false, approve_tags: false, tags_from: 'everyone' } }));
-  pal = await buddy().catch(() => null);
+  pal = await buddy().catch(e => (console.log('buddy setup failed:', e), null));
 });
 test.afterAll(async () => {
   await me?.api.patch('community/settings', { data: { is_private: false } }).catch(() => undefined);
@@ -149,6 +154,7 @@ test('a buddy’s story from the tray: vote in the poll, react', async () => {
     },
   }));
   await page.goto('/app/community');
+  await page.getByRole('button', { name: 'Let’s go' }).click({ timeout: 5000 }).catch(() => undefined); // first-visit welcome
   await page.getByRole('button', { name: /^Story Buddy’s story/ }).first().click();
   await expect(page).toHaveURL(/\/app\/community\/stories\?/);
   await expect(page.getByText('PR attempt')).toBeVisible();

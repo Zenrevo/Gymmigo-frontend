@@ -16,11 +16,11 @@ function SaveSheet({ post, onClose }: { post: Post | null; onClose: () => void }
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const cols = useQuery({ queryKey: communityKeys.collections, queryFn: communityApi.collections, enabled: !!post });
-  const pick = async (collectionId: string | null) => {
+  const pick = async (collectionId: string | null, label?: string) => {
     if (!post) return;
     onClose();
     await tools.save(post, collectionId);
-    toast({ tone: 'success', title: 'Saved', message: collectionId ? `In ${cols.data?.items.find(c => c.id === collectionId)?.name ?? 'your collection'}.` : 'In All saved.' });
+    toast({ tone: 'success', title: 'Saved', message: collectionId ? `In ${label ?? cols.data?.items.find(c => c.id === collectionId)?.name ?? 'your collection'}.` : 'In All saved.' });
   };
   const add = async () => {
     const n = name.trim();
@@ -30,7 +30,7 @@ function SaveSheet({ post, onClose }: { post: Post | null; onClose: () => void }
       const c = await communityApi.createCollection(n);
       setName('');
       qc.invalidateQueries({ queryKey: communityKeys.collections });
-      await pick(c.id);
+      await pick(c.id, c.name);
     } catch (e) {
       toast({ tone: 'error', title: 'Couldn’t create it', message: getApiErrorMessage(e) });
     } finally {
