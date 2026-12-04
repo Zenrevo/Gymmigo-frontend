@@ -8,7 +8,7 @@ import { useAdminAction } from '../useAdminAction';
 
 type Overview = { posts_24h: number; posters_7d: number; open_reports: number; hidden: number; upcoming_events: number; active_challenges: number };
 type Report = {
-  target_type: 'post' | 'comment' | 'event' | 'challenge' | 'user';
+  target_type: 'post' | 'comment' | 'story' | 'event' | 'challenge' | 'user';
   target_id: string;
   reports: number;
   last_at: string | null;
@@ -46,7 +46,11 @@ export default function Community() {
 
   return (
     <>
-      <PageTitle title="Community" subtitle="Reports from members, hidden content and official challenges. Three reports hide an item until you review it." />
+      <PageTitle
+        title="Community"
+        subtitle="Reports from members (posts, comments, stories, events, challenges, people), hidden content and official challenges. Three reports hide an item until you review it."
+        actions={<Button label="Workout music" variant="secondary" size="sm" to="/admin/community/music" />}
+      />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         <StatTile label="Posts (24 h)" value={o ? String(o.posts_24h) : '–'} />
         <StatTile label="Posters (7 d)" value={o ? String(o.posters_7d) : '–'} />
@@ -83,7 +87,7 @@ export default function Community() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <Text variant="label" tone="subtle">
-                    {r.target_type}
+                    {r.target_type === 'story' ? 'story (24 h)' : r.target_type}
                     {r.preview.kind ? ` · ${r.preview.kind}` : ''} · {r.preview.author_name ?? '—'}
                   </Text>
                   <Text variant="caption" tone="subtle">Last report {r.last_at ? when(r.last_at) : '—'}</Text>

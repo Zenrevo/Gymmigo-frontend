@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { runRoomsApi, type CheerKind, type CreateRoomBody, type MemberRole, type RunRoom } from '../api/runRooms';
 import { socialApi, type UserCard, type UserProfileCard } from '../api/social';
+import { useToast } from '../components/kit';
 
 export const rtKeys = {
   mine: ['runRooms', 'mine'] as const,
@@ -65,21 +66,29 @@ export const useFollowList = (kind: 'followers' | 'following' | 'friends', userI
 /** Follow / unfollow with an optimistic update of every cached card for that user. */
 export function useFollow() {
   const qc = useQueryClient();
-  const patch = (userId: string, following: boolean) => {
+  const toast = useToast();
+  const patch = (userId: string, following: boolean, status?: UserCard['follow_status']) => {
+    const follow_status = status ?? (following ? 'following' : 'none');
     qc.setQueryData<UserProfileCard>(rtKeys.user(userId), old =>
-      old ? { ...old, is_following: following, followers_count: Math.max(0, old.followers_count + (following ? 1 : -1)) } : old,
+      old ? { ...old, is_following: following, follow_status, followers_count: Math.max(0, old.followers_count + (following === old.is_following ? 0 : following ? 1 : -1)) } : old,
     );
     qc.setQueriesData<{ items: UserCard[] }>({ queryKey: ['social'] }, old =>
-      old && Array.isArray(old.items) ? { ...old, items: old.items.map(u => (u.user_id === userId ? { ...u, is_following: following } : u)) } : old,
+      old && Array.isArray(old.items) ? { ...old, items: old.items.map(u => (u.user_id === userId ? { ...u, is_following: following, follow_status } : u)) } : old,
     );
   };
   return useMutation({
     mutationFn: ({ userId, follow }: { userId: string; follow: boolean }) => (follow ? socialApi.follow(userId) : socialApi.unfollow(userId)),
     onMutate: ({ userId, follow }) => patch(userId, follow),
     onError: (_e, { userId, follow }) => patch(userId, !follow),
+    onSuccess: (card, { userId, follow }) => {
+      // A private account answers "requested": show that instead of Following.
+      if (card) patch(userId, !!card.is_following, card.follow_status);
+      if (follow && card?.follow_status === 'requested') toast({ tone: 'info', title: 'Request sent', message: 'You’ll see their posts once they accept.' });
+    },
     onSettled: (_d, _e, { userId }) => {
       qc.invalidateQueries({ queryKey: rtKeys.user(userId) });
       qc.invalidateQueries({ queryKey: ['social', 'list'] });
+      qc.invalidateQueries({ queryKey: ['community', 'profile', userId] });
     },
   });
 }

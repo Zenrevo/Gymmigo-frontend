@@ -25,6 +25,7 @@ import { activityRoutes } from './routes/activityRoutes';
 import { migoRoutes } from './routes/migoRoutes';
 import { runTogetherRoutes } from './routes/runTogetherRoutes';
 import { communityRoutes } from './routes/communityRoutes';
+import { CommunitySheets } from './routes/communityPages';
 import './index.css';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -213,6 +214,9 @@ function App() {
               <NotificationProvider>
                 <NotificationContainer />
                 <DialogHost />
+                <Suspense fallback={null}>
+                  <CommunitySheets />
+                </Suspense>
                 <AppRoutes />
               </NotificationProvider>
           </AuthProvider>

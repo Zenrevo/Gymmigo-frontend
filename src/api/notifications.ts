@@ -38,7 +38,13 @@ export function webRouteFor(n: Pick<InboxItem, 'type' | 'data'>, role?: string |
   }
   if (t === 'program_reminder') return '/app/assistant';
   // Community
-  if (['post_like', 'post_comment', 'comment_reply'].includes(t)) return s('post_id') ? `/app/community/p/${s('post_id')}` : '/app/community';
+  const post = s('post_id') ? `/app/community/p/${s('post_id')}` : '/app/community';
+  if (t === 'post_tag') return n.data?.pending === true ? '/app/community/tags' : post;
+  if (t === 'collab_invite') return '/app/community/tags';
+  if (['post_like', 'post_comment', 'comment_reply', 'mention', 'comment_like', 'collab_accepted'].includes(t)) return post;
+  if (t === 'follow_request') return '/app/community/requests';
+  if (t === 'follow_accepted' || t === 'new_follower') return s('user_id') ? `/app/community/u/${s('user_id')}` : null;
+  if (t.startsWith('story_')) return s('story_id') ? `/app/community/stories?story=${encodeURIComponent(s('story_id')!)}` : '/app/community';
   if (t.startsWith('event_') || t === 'waitlist_promoted') return s('event_id') ? `/app/community/e/${s('event_id')}` : '/app/community/events';
   if (t.startsWith('challenge_')) return s('challenge_id') ? `/app/community/c/${s('challenge_id')}` : '/app/community/challenges';
   return null;

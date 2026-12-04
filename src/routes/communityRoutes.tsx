@@ -1,6 +1,8 @@
 import { Navigate, Route } from 'react-router-dom';
 import {
-  BlockedPage, ChallengeFormPage, ChallengePage, CommunityProfilePage, CreatePage, DiscoverPage, EventFormPage, EventPage, EventsPage, FeedPage, PostPage,
+  ArchivePage, BlockedPage, ChallengeFormPage, ChallengePage, CollectionPage, CommunityEditProfilePage, CommunityPrivacyPage, CommunityProfilePage, CreatePage,
+  DiscoverPage, EventFormPage, EventPage, EventsPage, FeedPage, FollowRequestsPage, HiddenWordsPage, HighlightEditPage, HighlightViewerPage, PeopleListPage,
+  PostPage, SavedPage, StoryCreatePage, StoryViewerPage, TagInboxPage,
 } from './communityPages';
 
 /** Community mode (its own navigation; children of the /app layout route). */
@@ -20,5 +22,19 @@ export const communityRoutes = (
     <Route path="community/u/:userId" element={<CommunityProfilePage />} />
     <Route path="community/me" element={<Navigate to="/app/community/u/me" replace />} />
     <Route path="community/blocked" element={<BlockedPage />} />
+    <Route path="community/stories" element={<StoryViewerPage />} />
+    <Route path="community/stories/new" element={<StoryCreatePage />} />
+    <Route path="community/highlights/new" element={<HighlightEditPage />} />
+    <Route path="community/highlights/:highlightId" element={<HighlightViewerPage />} />
+    <Route path="community/highlights/:highlightId/edit" element={<HighlightEditPage />} />
+    <Route path="community/privacy" element={<CommunityPrivacyPage />} />
+    <Route path="community/edit-profile" element={<CommunityEditProfilePage />} />
+    <Route path="community/requests" element={<FollowRequestsPage />} />
+    <Route path="community/people/:list" element={<PeopleListPage />} />
+    <Route path="community/hidden-words" element={<HiddenWordsPage />} />
+    <Route path="community/saved" element={<SavedPage />} />
+    <Route path="community/saved/:collectionId" element={<CollectionPage />} />
+    <Route path="community/archive" element={<ArchivePage />} />
+    <Route path="community/tags" element={<TagInboxPage />} />
   </>
 );

@@ -36,7 +36,7 @@ export default function DiscoverPage() {
   const searching = query.replace(/^#/, '').length >= 2;
   const results = useQuery({ queryKey: communityKeys.search(query, type), queryFn: () => communityApi.search(query, type), enabled: searching, staleTime: 15_000 });
   const trending = useQuery({ queryKey: communityKeys.trending, queryFn: communityApi.trending, enabled: !searching });
-  const people = useQuery({ queryKey: communityKeys.people, queryFn: communityApi.suggestedPeople, enabled: !searching });
+  const people = useQuery({ queryKey: communityKeys.suggestedPeople, queryFn: communityApi.suggestedPeople, enabled: !searching });
   const r = results.data;
   const nothing = r && !r.people?.length && !r.posts?.length && !r.events?.length && !r.challenges?.length;
   const setQuery = (v: string) => setParams(v ? { q: v } : {}, { replace: true });

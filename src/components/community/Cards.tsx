@@ -1,13 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { BadgeCheck, CalendarDays, Heart, MapPin, MessageCircle, MoreHorizontal, Footprints, Share2, Target, Trophy, Users } from 'lucide-react';
+import { BadgeCheck, Bookmark, CalendarDays, Heart, Lock, MapPin, MessageCircle, MoreHorizontal, Footprints, Share2, Target, Trophy, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { communityApi, type AuthorCard, type Challenge, type CommunityEvent, type Post } from '../../api/community';
-import { patchRef, usePostActions } from '../../features/community/hooks';
-import { compact, EVENT_KIND_LABEL, eventWhen, progressPct, rsvpAction, timeAgo } from '../../features/community/logic';
+import { communityApi, type AuthorCard, type Challenge, type CommunityEvent, type Mention, type Post } from '../../api/community';
+import { useAuth } from '../../context/AuthContext';
+import { patchRef, usePostActions, usePostTools } from '../../features/community/hooks';
+import { compact, EVENT_KIND_LABEL, eventWhen, likeLabel, progressPct, richParts, rsvpAction, timeAgo } from '../../features/community/logic';
 import { getApiErrorMessage } from '../../utils/api';
 import { Avatar, Badge, Button, cn, useToast } from '../kit';
 import { BeforeAfter, PostMedia } from './PostMedia';
+import { Collaborators, MusicChip, PlaceChip, WorkoutCardView } from './PostExtras';
+import { communitySheets } from '../../features/community/sheets';
 
 export function OfficialMark({ size = 14 }: { size?: number }) {
   return <BadgeCheck size={size} className="shrink-0 fill-accent-soft text-accent" aria-label="Official" />;
@@ -31,20 +34,21 @@ export function AuthorLine({ author, sub, right }: { author: AuthorCard; sub?: s
   );
 }
 
-/** Text with #tags as links to Discover. */
-export function RichText({ text, clamp }: { text: string; clamp?: boolean }) {
-  const parts = text.split(/(#[A-Za-z0-9_]{2,40})/g);
+/** Text with #tags (to Discover) and @mentions (to the profile) as links. */
+export function RichText({ text, clamp, mentions, small }: { text: string; clamp?: boolean; mentions?: Mention[]; small?: boolean }) {
+  const byName = new Map((mentions ?? []).map(m => [m.username.toLowerCase(), m.user_id]));
   return (
-    <p className={cn('t-body whitespace-pre-line break-words text-ink', clamp && 'line-clamp-6')}>
-      {parts.map((p, i) =>
-        /^#[A-Za-z0-9_]{2,40}$/.test(p) ? (
-          <Link key={i} to={`/app/community/discover?q=${encodeURIComponent(p)}`} className="font-semibold text-accent-text hover:underline">
-            {p}
+    <p className={cn(small ? 't-callout' : 't-body', 'whitespace-pre-line break-words text-ink', clamp && 'line-clamp-6')}>
+      {richParts(text).map((p, i) => {
+        if (p.kind === 'text') return <span key={i}>{p.text}</span>;
+        const userId = p.kind === 'mention' ? byName.get(p.text.slice(1).toLowerCase()) : undefined;
+        const to = userId ? `/app/community/u/${userId}` : `/app/community/discover?q=${encodeURIComponent(p.kind === 'tag' ? p.text : p.text.slice(1))}`;
+        return (
+          <Link key={i} to={to} onClick={e => e.stopPropagation()} className="font-semibold text-accent-text hover:underline">
+            {p.text}
           </Link>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
+        );
+      })}
     </p>
   );
 }
@@ -60,15 +64,27 @@ const KIND_LABEL: Partial<Record<Post['kind'], string>> = {
 /** A feed post. `full`: on its own page (no clamping, no link to itself). */
 export function PostCard({ post, onMenu, full = false }: { post: Post; onMenu?: (p: Post) => void; full?: boolean }) {
   const { toggleLike, share } = usePostActions();
+  const tools = usePostTools();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const sub = [post.suggested ? 'Suggested' : null, KIND_LABEL[post.kind], post.city, timeAgo(post.created_at), post.visibility === 'followers' ? 'Followers' : null]
+  const sub = [
+    post.pinned ? 'Pinned' : null,
+    post.suggested ? 'Suggested' : null,
+    KIND_LABEL[post.kind],
+    post.location ? null : post.city,
+    timeAgo(post.created_at),
+    post.edited ? 'Edited' : null,
+    post.visibility === 'followers' ? 'Followers' : post.visibility === 'close_friends' ? 'Training circle' : null,
+  ]
     .filter(Boolean)
     .join(' · ');
   const stat = post.details?.stat;
   const openPost = () => !full && navigate(`/app/community/p/${post.id}`);
+  const extras = post.location || post.music || post.collaborators?.length;
+  const invited = post.collab_invite?.status === 'invited' && !post.collab_invite.user_id;
   return (
     <article className="flex flex-col gap-3 border-b border-border py-4 md:rounded-gm-xl md:border md:bg-surface md:px-0" aria-label={`Post by ${post.author.name}`}>
-      <div className="px-4">
+      <div className="flex flex-col gap-1 px-4">
         <AuthorLine
           author={post.author}
           sub={sub}
@@ -80,6 +96,25 @@ export function PostCard({ post, onMenu, full = false }: { post: Post; onMenu?: 
             ) : null
           }
         />
+        {extras ? (
+          <div className="flex min-w-0 flex-col items-start gap-1 pl-[52px]">
+            {post.collaborators?.length ? <Collaborators people={post.collaborators} /> : null}
+            {post.location ? <PlaceChip location={post.location} /> : null}
+            {post.music ? <MusicChip music={post.music} id={`post:${post.id}`} /> : null}
+          </div>
+        ) : null}
+        {post.archived ? (
+          <span className="t-caption flex items-center gap-1 pl-[52px] text-ink-subtle">
+            <Lock size={12} aria-hidden /> Archived · only you can see it
+          </span>
+        ) : null}
+        {invited ? (
+          <div className="mt-1 flex flex-wrap items-center gap-2 rounded-gm-lg border border-accent-border bg-accent-soft p-2.5">
+            <span className="t-footnote min-w-0 flex-1 text-ink">{post.author.name} invited you as a co-author.</span>
+            <Button label="Accept" size="sm" onClick={() => tools.collab(post, true)} />
+            <Button label="Decline" size="sm" variant="secondary" onClick={() => tools.collab(post, false)} />
+          </div>
+        ) : null}
       </div>
       {post.kind === 'achievement' && post.details?.title ? (
         <div className="mx-4 flex flex-col items-start gap-1 rounded-gm-xl border border-accent-border bg-accent-soft p-4">
@@ -95,7 +130,12 @@ export function PostCard({ post, onMenu, full = false }: { post: Post; onMenu?: 
       ) : null}
       {post.text ? (
         <div className={cn('px-4', !full && 'cursor-pointer')} onClick={openPost}>
-          <RichText text={post.text} clamp={!full} />
+          <RichText text={post.text} clamp={!full} mentions={post.mentions} />
+        </div>
+      ) : null}
+      {post.workout ? (
+        <div className="px-4">
+          <WorkoutCardView card={post.workout} />
         </div>
       ) : null}
       {post.kind === 'transformation' ? (
@@ -109,7 +149,13 @@ export function PostCard({ post, onMenu, full = false }: { post: Post; onMenu?: 
           ) : null}
         </div>
       ) : post.media.length ? (
-        <PostMedia media={post.media} onDoubleTap={() => (!post.liked_by_me ? toggleLike(post) : undefined)} />
+        <PostMedia
+          media={post.media}
+          onDoubleTap={() => (!post.liked_by_me ? toggleLike(post) : undefined)}
+          tags={post.people_tags}
+          viewerId={user?.id}
+          isAuthor={post.is_mine}
+        />
       ) : null}
       {post.ref?.type === 'event' ? (
         <div className="px-4">
@@ -121,22 +167,61 @@ export function PostCard({ post, onMenu, full = false }: { post: Post; onMenu?: 
         </div>
       ) : null}
       <div className="flex px-2">
-        <Action icon={Heart} label={post.like_count ? compact(post.like_count) : 'Like'} active={post.liked_by_me} a11y={post.liked_by_me ? 'Unlike' : 'Like'} onClick={() => toggleLike(post)} />
-        <Action icon={MessageCircle} label={post.comment_count ? compact(post.comment_count) : 'Comment'} a11y="Comment" onClick={() => navigate(`/app/community/p/${post.id}#comment`)} />
+        <Action icon={Heart} label={likeLabel(post)} active={post.liked_by_me} a11y={post.liked_by_me ? 'Unlike' : 'Like'} onClick={() => toggleLike(post)} />
+        <Action
+          icon={MessageCircle}
+          label={post.comment_policy === 'off' ? 'Off' : post.comment_count ? compact(post.comment_count) : 'Comment'}
+          a11y={post.comment_policy === 'off' ? 'Comments are off' : 'Comment'}
+          onClick={() => navigate(`/app/community/p/${post.id}${post.can_comment !== false ? '#comment' : ''}`)}
+        />
         <Action icon={Share2} label={post.share_count ? compact(post.share_count) : 'Share'} a11y="Share" onClick={() => share(post)} />
+        {!post.is_mine ? (
+          <Action
+            icon={Bookmark}
+            label={post.saved_by_me ? 'Saved' : 'Save'}
+            active={post.saved_by_me}
+            tone="accent"
+            a11y={post.saved_by_me ? 'Remove from saved' : 'Save'}
+            onClick={() => (post.saved_by_me ? tools.unsave(post) : tools.save(post))}
+            onContextMenu={e => {
+              e.preventDefault();
+              communitySheets.set({ save: post });
+            }}
+          />
+        ) : null}
       </div>
     </article>
   );
 }
 
-function Action({ icon: Icon, label, active, onClick, a11y }: { icon: typeof Heart; label: string; active?: boolean; onClick: () => void; a11y: string }) {
+function Action({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+  onContextMenu,
+  a11y,
+  tone = 'danger',
+}: {
+  icon: typeof Heart;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+  onContextMenu?: (e: React.MouseEvent) => void;
+  a11y: string;
+  tone?: 'danger' | 'accent';
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
+      onContextMenu={onContextMenu}
       aria-label={a11y}
       aria-pressed={active}
-      className={cn('t-callout flex h-11 flex-1 items-center justify-center gap-1.5 rounded-gm-md font-semibold hover:bg-surface-sunken', active ? 'text-danger' : 'text-ink-muted')}>
+      className={cn(
+        't-callout flex h-11 flex-1 items-center justify-center gap-1.5 rounded-gm-md font-semibold hover:bg-surface-sunken',
+        active ? (tone === 'accent' ? 'text-accent-text' : 'text-danger') : 'text-ink-muted',
+      )}>
       <Icon size={20} className={active ? 'fill-current' : ''} aria-hidden />
       {label}
     </button>

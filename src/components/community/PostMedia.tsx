@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, Play, Volume2, VolumeX } from 'lucide-react';
-import type { MediaItem } from '../../api/community';
+import { Heart, Play, UserRound, Volume2, VolumeX } from 'lucide-react';
+import type { MediaItem, PeopleTag } from '../../api/community';
+import { tagsOn } from '../../features/community/logic';
+import { TagBubbles } from './PostExtras';
 
 const ratio = (m: MediaItem) => (m.w && m.h ? Math.max(0.8, Math.min(1.91, m.w / m.h)) : m.type === 'video' ? 0.8 : 0.8);
 
@@ -46,7 +48,7 @@ function VideoTile({ item }: { item: MediaItem }) {
         preload="metadata"
         onClick={toggle}
         className="h-full w-full object-cover"
-        aria-label="Video. Tap to play or pause"
+        aria-label={`Video${item.alt ? `: ${item.alt}` : ''}. Tap to play or pause`}
       />
       {paused ? (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-white" aria-hidden>
@@ -72,10 +74,24 @@ function VideoTile({ item }: { item: MediaItem }) {
 }
 
 /** Photos as a swipe carousel (scroll-snap, works with touch and trackpads), or one video. Double-tap/click likes. */
-export function PostMedia({ media, onDoubleTap }: { media: MediaItem[]; onDoubleTap?: () => void }) {
+export function PostMedia({
+  media,
+  onDoubleTap,
+  tags,
+  viewerId,
+  isAuthor = false,
+}: {
+  media: MediaItem[];
+  onDoubleTap?: () => void;
+  tags?: PeopleTag[];
+  viewerId?: string;
+  isAuthor?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [burst, setBurst] = useState(false);
+  const [showTags, setShowTags] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const tapTimer = useRef<number | undefined>(undefined);
   if (!media.length) return null;
   if (media[0].type === 'video') return <VideoTile item={media[0]} />;
   const like = () => {
@@ -84,19 +100,53 @@ export function PostMedia({ media, onDoubleTap }: { media: MediaItem[]; onDouble
     setBurst(true);
     setTimeout(() => setBurst(false), 650);
   };
+  const here = tagsOn(tags, index, viewerId, isAuthor);
+  // One tap shows who's tagged (like Instagram); a quick second tap is a like instead.
+  const tap = () => {
+    if (!(tags ?? []).some(t => t.x != null)) return;
+    window.clearTimeout(tapTimer.current);
+    tapTimer.current = window.setTimeout(() => setShowTags(v => !v), 260);
+  };
+  const dbl = () => {
+    window.clearTimeout(tapTimer.current);
+    like();
+  };
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
   return (
     <div className="relative">
       <div
         ref={track}
         onScroll={e => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
-        onDoubleClick={like}
+        onClick={tap}
+        onDoubleClick={dbl}
         className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ aspectRatio: String(ratio(media[0])) }}>
-        {media.map((m, i) => (
-          <img key={m.url + i} src={m.url} alt={`Photo ${i + 1} of ${media.length}`} loading="lazy" draggable={false} className="h-full w-full shrink-0 snap-center bg-surface-sunken object-cover" />
-        ))}
+        {media.map((m, i) => {
+          const who = tagsOn(tags, i, viewerId, isAuthor).map(t => t.user?.name).filter(Boolean).join(', ');
+          return (
+            <div key={m.url + i} className="relative h-full w-full shrink-0 snap-center">
+              <img
+                src={m.url}
+                alt={`${m.alt || `Photo ${i + 1} of ${media.length}`}${who ? `. Tagged: ${who}` : ''}`}
+                loading="lazy"
+                draggable={false}
+                className="h-full w-full bg-surface-sunken object-cover"
+              />
+              {showTags && i === index ? <TagBubbles tags={tagsOn(tags, i, viewerId, isAuthor)} /> : null}
+            </div>
+          );
+        })}
       </div>
+      {here.length ? (
+        <button
+          type="button"
+          onClick={() => setShowTags(v => !v)}
+          aria-pressed={showTags}
+          aria-label={showTags ? 'Hide tags' : 'Show tagged people'}
+          className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white">
+          <UserRound size={16} />
+        </button>
+      ) : null}
       {burst ? (
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-white" aria-hidden>
           <Heart size={88} fill="currentColor" className="animate-pop-in drop-shadow-lg" />

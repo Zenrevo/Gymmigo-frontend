@@ -11,3 +11,17 @@ export const ChallengePage = lazy(() => import('../pages/Community/ChallengePage
 export const ChallengeFormPage = lazy(() => import('../pages/Community/ChallengePages').then(m => ({ default: m.ChallengeFormPage })));
 export const CommunityProfilePage = lazy(() => import('../pages/Community/ProfilePages').then(m => ({ default: m.CommunityProfilePage })));
 export const BlockedPage = lazy(() => import('../pages/Community/ProfilePages').then(m => ({ default: m.BlockedPage })));
+export const CommunityPrivacyPage = lazy(() => import('../pages/Community/PrivacyPages').then(m => ({ default: m.CommunityPrivacyPage })));
+export const CommunityEditProfilePage = lazy(() => import('../pages/Community/PrivacyPages').then(m => ({ default: m.CommunityEditProfilePage })));
+export const FollowRequestsPage = lazy(() => import('../pages/Community/PrivacyPages').then(m => ({ default: m.FollowRequestsPage })));
+export const PeopleListPage = lazy(() => import('../pages/Community/PrivacyPages').then(m => ({ default: m.PeopleListPage })));
+export const HiddenWordsPage = lazy(() => import('../pages/Community/PrivacyPages').then(m => ({ default: m.HiddenWordsPage })));
+export const SavedPage = lazy(() => import('../pages/Community/SavedPages').then(m => ({ default: m.SavedPage })));
+export const CollectionPage = lazy(() => import('../pages/Community/SavedPages').then(m => ({ default: m.CollectionPage })));
+export const ArchivePage = lazy(() => import('../pages/Community/SavedPages').then(m => ({ default: m.ArchivePage })));
+export const TagInboxPage = lazy(() => import('../pages/Community/SavedPages').then(m => ({ default: m.TagInboxPage })));
+export const StoryViewerPage = lazy(() => import('../pages/Community/StoryPages').then(m => ({ default: m.StoryViewerPage })));
+export const HighlightViewerPage = lazy(() => import('../pages/Community/StoryPages').then(m => ({ default: m.HighlightViewerPage })));
+export const StoryCreatePage = lazy(() => import('../pages/Community/StoryPages').then(m => ({ default: m.StoryCreatePage })));
+export const HighlightEditPage = lazy(() => import('../pages/Community/StoryPages').then(m => ({ default: m.HighlightEditPage })));
+export const CommunitySheets = lazy(() => import('../components/community/PostMenu'));

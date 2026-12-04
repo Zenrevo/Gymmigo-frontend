@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import {
-  Activity, BadgeCheck, Bot, CreditCard, Database, Wallet, CalendarCheck, ClipboardList, Dumbbell, Flag, LogOut, Menu, MessageSquareWarning,
+  Activity, BadgeCheck, Bot, CreditCard, Database, Wallet, CalendarCheck, ClipboardList, Dumbbell, Flag, LogOut, Menu, MessageSquareWarning, Music2,
   Radio, ScrollText, ShieldCheck, Ticket, UserCog, Users, UsersRound, X, type LucideIcon,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
@@ -23,6 +23,7 @@ const Memberships = lazy(() => import('./pages/Memberships'));
 const Bookings = lazy(() => import('./pages/Bookings'));
 const Reviews = lazy(() => import('./pages/Reviews'));
 const Community = lazy(() => import('./pages/Community'));
+const Tracks = lazy(() => import('./pages/Tracks'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AuditLog = lazy(() => import('./pages/AuditLog'));
 const AiAgents = lazy(() => import('./pages/AiAgents'));
@@ -46,6 +47,7 @@ const NAV: NavItem[] = [
   { to: 'money', label: 'Money', icon: Wallet, perm: 'payments.view', element: <Money />, group: 'Business' },
   { to: 'online-payments', label: 'Online payments', icon: CreditCard, perm: 'payments.view', element: <OnlinePayments />, group: 'Business' },
   { to: 'community', label: 'Community', icon: UsersRound, perm: 'community.moderate', element: <Community />, group: 'Trust & safety' },
+  { to: 'community/music', label: 'Workout music', icon: Music2, perm: 'community.moderate', element: <Tracks />, group: 'Trust & safety' },
   { to: 'reviews', label: 'Reviews', icon: MessageSquareWarning, perm: 'reviews.moderate', element: <Reviews />, group: 'Trust & safety' },
   { to: 'data', label: 'Data explorer', icon: Database, perm: 'data.explore', element: <DataExplorer />, group: 'Control' },
   { to: 'ai', label: 'AI agents', icon: Bot, perm: 'ai.view', element: <AiAgents />, group: 'Control' },
@@ -110,7 +112,7 @@ function Shell() {
             <NavLink
               key={n.to}
               to={n.to ? `/admin/${n.to}` : '/admin'}
-              end={n.to === ''}
+              end={n.to === '' || n.to === 'community'}
               onClick={() => setOpen(false)}
               className={({ isActive }) => cn(
                 'flex items-center gap-3 rounded-gm-md px-3 py-2 text-sm font-medium transition-colors',

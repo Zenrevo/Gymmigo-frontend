@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flag, Trash2, UserX } from 'lucide-react';
+import { Flag, Trash2, UserX, type LucideIcon } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { communityApi, type ReportReason, type ReportTarget } from '../../api/community';
 import { getApiErrorMessage } from '../../utils/api';
@@ -15,7 +15,18 @@ const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'other', label: 'Something else' },
 ];
 
-export type SafetyTarget = { type: ReportTarget; id: string; userId?: string; userName?: string; mine?: boolean; onDelete?: () => Promise<void> | void };
+/** An extra row in the "…" menu (edit, pin, save, mute…). */
+export type SheetAction = { key: string; icon: LucideIcon; title: string; subtitle?: string; destructive?: boolean; onPress: () => void };
+
+export type SafetyTarget = {
+  type: ReportTarget;
+  id: string;
+  userId?: string;
+  userName?: string;
+  mine?: boolean;
+  onDelete?: () => Promise<void> | void;
+  actions?: SheetAction[];
+};
 
 /** "…" menu: delete yours, or report (anonymous) and block. */
 export function SafetySheet({ target, onClose }: { target: SafetyTarget | null; onClose: () => void }) {
@@ -65,6 +76,19 @@ export function SafetySheet({ target, onClose }: { target: SafetyTarget | null; 
     <Sheet open onClose={close} title={step === 'report' ? 'Why are you reporting this?' : 'Options'}>
       {step === 'menu' ? (
         <ListGroup>
+          {target.actions?.map(a => (
+            <ListItem
+              key={a.key}
+              icon={a.icon}
+              title={a.title}
+              subtitle={a.subtitle}
+              destructive={a.destructive}
+              onClick={() => {
+                close();
+                a.onPress();
+              }}
+            />
+          ))}
           {target.mine && target.onDelete ? <ListItem icon={Trash2} title="Delete" destructive onClick={remove} /> : null}
           {!target.mine ? <ListItem icon={Flag} title="Report" subtitle="Anonymous" onClick={() => setStep('report')} /> : null}
           {!target.mine && target.userId ? <ListItem icon={UserX} title={`Block ${target.userName ?? ''}`.trim()} destructive onClick={block} /> : null}
