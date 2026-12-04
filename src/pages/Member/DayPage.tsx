@@ -17,7 +17,7 @@ const GROUPS: { kind: LogKind; label: string; icon: LucideIcon; empty: string }[
 /** One day in full (from the grind map and charts): meals, workouts, activities, Migo plan, health and coins. */
 export default function DayPage() {
   const { date = '' } = useParams();
-  const q = useQuery({ queryKey: todayKeys.day(date), queryFn: () => memberHomeApi.day(date), enabled: /^\d{4}-\d{2}-\d{2}$/.test(date) });
+  const q = useQuery({ queryKey: todayKeys.day(date), queryFn: () => memberHomeApi.day(date), enabled: /^\d{4}-\d{2}-\d{2}$/.test(date), refetchOnMount: 'always', refetchOnWindowFocus: 'always' });
   const title = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }) : 'Day';
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
