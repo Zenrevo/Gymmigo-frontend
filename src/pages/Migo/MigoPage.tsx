@@ -10,6 +10,7 @@ import { sanitizeAssistantText } from '../../utils/assistantSanitizer';
 import { useAuth } from '../../context/AuthContext';
 import type { ChatMedia } from '../../types/ai';
 import TrainingPlansView from './TrainingPlansView';
+import { migoChangedLogs, useRefreshAfterLog } from '../../features/today/today';
 
 type Message = { id: string; role: 'user' | 'model'; content: string; at: Date; media?: ChatMedia; imageUrl?: string; error?: boolean; actions?: MigoAction[]; quickReplies?: string[] };
 type Tab = 'chat' | 'plans';
@@ -77,6 +78,7 @@ function CoachChat() {
     if (el && atBottom.current) el.scrollTop = el.scrollHeight;
   }, [messages, streaming, streamMedia]);
 
+  const refreshAfterLog = useRefreshAfterLog();
   const send = useCallback(
     async (text: string) => {
       const content = text.trim();
@@ -97,6 +99,7 @@ function CoachChat() {
       setImage(null);
       try {
         const res = await sendChat(payload, { onText: t => setStreaming(t), onMedia: m => setStreamMedia(m) });
+        if (migoChangedLogs(res.changed)) refreshAfterLog();
         const reply = sanitizeAssistantText(res.text || 'No response.');
         if (isLimit(reply)) setLimited(true);
         setMessages(prev => [...prev, { id: `m${Date.now()}`, role: 'model', content: reply, at: new Date(), media: res.media, actions: res.actions, quickReplies: res.quickReplies }]);
@@ -111,7 +114,7 @@ function CoachChat() {
         setLoading(false);
       }
     },
-    [image, limited, loading, messages],
+    [image, limited, loading, messages, refreshAfterLog],
   );
 
   // ?initialPrompt=… (links from the dashboard) starts the chat once.

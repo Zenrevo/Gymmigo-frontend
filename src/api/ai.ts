@@ -27,10 +27,12 @@ export const programError = (error: unknown) => programErrorText(apiErrorCode(er
 
 /** A button under a Migo reply (see components/migo/ActionBar). */
 export type MigoAction = { type: string; label: string; params?: Record<string, string | number> };
-export type ChatResult = { text: string; media?: ChatMedia; actions?: MigoAction[]; quickReplies?: string[] };
+/** `changed`: what Migo changed for the member in this reply (e.g. "logs" after it logged a meal) so pages refresh. */
+export type ChatResult = { text: string; media?: ChatMedia; actions?: MigoAction[]; quickReplies?: string[]; changed?: string[] };
 
 const asActions = (v: unknown): MigoAction[] | undefined =>
   Array.isArray(v) ? (v.filter(a => a && typeof a === 'object' && typeof a.type === 'string' && typeof a.label === 'string') as MigoAction[]) : undefined;
+const asChanged = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((r): r is string => typeof r === 'string') : undefined);
 const asReplies = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((r): r is string => typeof r === 'string' && !!r.trim()).slice(0, 4) : undefined);
 
 /** POST /ai/chat/stream (SSE frames `data: {type:'content'|'media'|'done'|'error'}`); falls back to POST /ai/chat. */
@@ -46,7 +48,7 @@ export async function sendChat(
     const text = sanitizeAssistantText(body.message || body.data?.message || 'No response.');
     const media: ChatMedia | undefined = body.media || body.data?.media || (body.workout_media || body.data?.workout_media) || undefined;
     handlers.onText?.(text);
-    return { text, media, actions: asActions(body.actions ?? body.data?.actions), quickReplies: asReplies(body.quick_replies ?? body.data?.quick_replies) };
+    return { text, media, actions: asActions(body.actions ?? body.data?.actions), quickReplies: asReplies(body.quick_replies ?? body.data?.quick_replies), changed: asChanged(body.changed ?? body.data?.changed) };
   }
 }
 
@@ -77,6 +79,7 @@ async function streamChat(
   let media: ChatMedia | undefined;
   let actions: MigoAction[] | undefined;
   let quickReplies: string[] | undefined;
+  let changed: string[] | undefined;
 
   const frame = (raw: string) => {
     const payloadText = raw
@@ -102,6 +105,10 @@ async function streamChat(
       quickReplies = asReplies(payload.quick_replies) ?? quickReplies;
       return false;
     }
+    if (payload.type === 'changed') {
+      changed = asChanged(payload.changed) ?? changed;
+      return false;
+    }
     if (payload.type === 'error' || payload.error) throw new Error(payload.error || 'Streaming failed');
     return payload.type === 'done' || payload.done;
   };
@@ -117,7 +124,7 @@ async function streamChat(
       if (frame(f)) {
         text = sanitizer.flush();
         onText?.(text);
-        return { text, media, actions, quickReplies };
+        return { text, media, actions, quickReplies, changed };
       }
       i = buffer.indexOf('\n\n');
     }
@@ -126,7 +133,7 @@ async function streamChat(
   text = sanitizer.flush();
   onText?.(text);
   if (!text.trim() && !media) throw new Error('Empty stream');
-  return { text, media, actions, quickReplies };
+  return { text, media, actions, quickReplies, changed };
 }
 
 /* ---------- Day plans (recommendations) ---------- */

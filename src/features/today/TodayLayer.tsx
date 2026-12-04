@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { http } from '../../api/envelope';
 import type { TodayTask } from '../../api/memberHome';
 import { useScrollLock } from '../../components/kit';
+import { plainTitle } from '../../lib/migo/markdownBlocks';
 import { openLog, openTask, setHandleY, taskLook, todayUi, toneBg, useCoins, useTodayTasks } from './today';
 
 // ─── Coins chip (top bar) ─────────────────────────────────────────────────
@@ -214,7 +215,7 @@ export function TodayPanel() {
         </div>
         <button type="button" onClick={() => go('/app/migo-today')} className="mt-4 flex flex-col gap-1 rounded-gm-xl border border-accent-border bg-signature p-3 text-left">
           <span className="t-label-sm text-[#FF8A5B]">Migo plan</span>
-          <span className="t-subtitle text-white">{workout ? workout.structured_data?.focus || workout.title || 'Today’s workout' : 'Build today’s plan'}</span>
+          <span className="t-subtitle text-white">{workout ? plainTitle(workout.structured_data?.focus) || plainTitle(workout.title) || 'Today’s workout' : 'Build today’s plan'}</span>
           {workout ? (
             <span className="t-caption text-white/55">
               {[workout.structured_data?.exercises?.length ? `${workout.structured_data.exercises.length} moves` : null, workout.structured_data?.duration ? `${workout.structured_data.duration} min` : null, workout.is_completed ? 'Done' : null]
