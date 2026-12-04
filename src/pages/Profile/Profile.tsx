@@ -404,6 +404,25 @@ export default function Profile() {
                   subtitle="The orange tab on the screen edge that opens today’s tasks"
                   right={<Toggle checked={todayHandle} onChange={v => todayUi.set({ handleVisible: v })} label="Show the Today button" />}
                 />
+                <ListItem
+                  icon={Sparkles}
+                  title="Let Migo use my app activity"
+                  subtitle="Which pages and features you use (never what you type), so Migo can nudge you at the right time"
+                  right={
+                    <Toggle
+                      checked={(profile.data as { share_app_activity?: boolean } | undefined)?.share_app_activity !== false}
+                      onChange={async v => {
+                        try {
+                          await profileApi.update({ share_app_activity: v });
+                          qc.invalidateQueries({ queryKey: ['profile'] });
+                        } catch (e) {
+                          toast({ tone: 'error', title: getApiErrorMessage(e) });
+                        }
+                      }}
+                      label="Let Migo use my app activity"
+                    />
+                  }
+                />
               </Group>
               <Group label="Membership">
                 <ListItem icon={CreditCard} title="My memberships" to="/app/memberships" />

@@ -226,7 +226,7 @@ export function TodayPanel() {
         {coins ? (
           <button type="button" onClick={() => go('/app/coins')} className="mt-3 flex min-h-[44px] items-center justify-between rounded-gm-lg bg-accent-soft px-3 text-left">
             <span className="t-callout text-accent-text">Migo Coins · {coins.balance}</span>
-            <span className="t-caption text-ink-muted">{coins.next_reward ? `Next log +${coins.next_reward}` : 'All earned today'} ›</span>
+            <span className="t-caption text-ink-muted">{coins.next_reward ? `${coins.open_segments?.length ?? 0} left · next +${coins.next_reward}` : 'All earned today'} ›</span>
           </button>
         ) : null}
         <p className="t-label mt-5 text-ink-subtle">{total ? `Tasks · ${done.length} of ${total} done` : 'Tasks'}</p>

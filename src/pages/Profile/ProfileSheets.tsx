@@ -192,7 +192,7 @@ export function EditProfileSheet({ open, onClose, profile, onSaved }: { open: bo
   const save = async () => {
     setSaving(true);
     try {
-      await profileApi.update({ ...p, date_of_birth: p.date_of_birth || null, gender: p.gender || null });
+      await profileApi.update({ ...p, username: p.username || null, date_of_birth: p.date_of_birth || null, gender: p.gender || null });
       toast({ tone: 'success', title: 'Profile updated successfully' });
       await onSaved();
       onClose();
@@ -211,6 +211,15 @@ export function EditProfileSheet({ open, onClose, profile, onSaved }: { open: bo
             <ImageUpload label="Photo" aspectRatio="square" initialUrl={p.avatar_url} onUploadComplete={url => setP({ ...p, avatar_url: url })} />
           </div>
           <TextField label="Full name" value={p.full_name || ''} placeholder="Your name" onChange={e => setP({ ...p, full_name: e.target.value })} />
+          <TextField
+            label="Username"
+            optional
+            value={p.username || ''}
+            placeholder="your_name"
+            autoCapitalize="none"
+            helper="Shown in Community. 3 to 30 letters, numbers, _ or ."
+            onChange={e => setP({ ...p, username: e.target.value.replace(/\s/g, '').replace(/^@/, '').toLowerCase() })}
+          />
           <TextField label="Email" type="email" value={p.email || ''} placeholder="you@example.com" onChange={e => setP({ ...p, email: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
             <TextField label="Date of birth" type="date" value={p.date_of_birth || ''} onChange={e => setP({ ...p, date_of_birth: e.target.value })} />

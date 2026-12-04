@@ -78,7 +78,16 @@ export function useRefreshAfterLog() {
     ]);
 }
 
-export const LADDER = [10, 8, 5, 3];
+/** One reward per segment (meal, workout, activity) a day: the first earned pays 10, the second 8, the third 5. */
+export const LADDER = [10, 8, 5];
+
+/** What a log of `kind` earns right now (0 when that segment already earned today). */
+export function segmentReward(c: { next_reward: number; open_segments?: LogKind[]; earned_segments?: LogKind[] } | undefined, kind: LogKind): number {
+  if (!c) return 0;
+  if (c.earned_segments?.includes(kind)) return 0;
+  if (c.open_segments && !c.open_segments.includes(kind)) return 0;
+  return c.next_reward;
+}
 
 // ─── Where things go (app screen names → website routes) ──────────────────
 

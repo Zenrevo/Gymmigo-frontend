@@ -79,6 +79,9 @@ export type CoinsSummary = {
   today: number;
   earned_logs_today: number;
   next_reward: number;
+  /** Segments that already earned coins today, and those that still can (one reward per segment a day). */
+  earned_segments?: LogKind[];
+  open_segments?: LogKind[];
   ladder: number[];
   logged_today: LogKind[];
   history: { id: string; amount: number; reason: 'log' | 'log_removed' | string; note?: string | null; day: string; at?: string | null }[];

@@ -1,5 +1,5 @@
 import { AppBar, Button, Card, ErrorState, PageHeader, SectionHeader, SignatureCard, Skeleton, Text } from '../../components/kit';
-import { LADDER, openLog, useCoins } from '../../features/today/today';
+import { LADDER, openLog, segmentReward, useCoins } from '../../features/today/today';
 
 /** Migo Coins: balance, today's 10 · 8 · 5 · 3 ladder, how to earn, history. */
 export default function CoinsPage() {
@@ -21,27 +21,28 @@ export default function CoinsPage() {
             <Text variant="footnote" className="text-white/60">{c.today ? `+${c.today} today` : 'Nothing earned yet today'}</Text>
           </SignatureCard>
           <section className="flex flex-col gap-3">
-            <SectionHeader label="Today" meta={`${c.earned_logs_today} of ${LADDER.length} rewarded`} />
+            <SectionHeader label="Today" meta={`${c.earned_logs_today} of ${LADDER.length} earned`} />
             <Card className="flex flex-col gap-3">
-              <div className="grid grid-cols-4 gap-2">
-                {c.ladder.map((n, i) => {
-                  const got = i < c.earned_logs_today;
+              <div className="grid grid-cols-3 gap-2">
+                {(['meal', 'workout', 'activity'] as const).map(k => {
+                  const got = !!c.earned_segments?.includes(k);
+                  const pays = segmentReward(c, k);
                   return (
-                    <div key={i} className={`flex flex-col items-center rounded-gm-md py-3 ${got ? 'bg-accent text-white' : 'bg-surface-sunken text-ink'}`} aria-label={`Log ${i + 1}: ${n} coins${got ? ', earned' : ''}`}>
-                      <span className="t-title">+{n}</span>
-                      <span className="t-label-sm opacity-80">Log {i + 1}</span>
+                    <div key={k} className={`flex flex-col items-center rounded-gm-md py-3 ${got ? 'bg-accent text-white' : 'bg-surface-sunken text-ink'}`} aria-label={`${k}: ${got ? 'earned today' : pays ? `${pays} coins` : 'no coins left today'}`}>
+                      <span className="t-title">{got ? '✓' : pays ? `+${pays}` : '–'}</span>
+                      <span className="t-label-sm capitalize opacity-80">{k}</span>
                     </div>
                   );
                 })}
               </div>
-              <Text variant="footnote" tone="muted">{c.next_reward ? `Your next log earns ${c.next_reward} coins.` : 'All of today’s coins earned. Come back tomorrow.'}</Text>
+              <Text variant="footnote" tone="muted">{c.next_reward ? `Your first log in an open segment earns ${c.next_reward} coins.` : 'All of today’s coins earned. Come back tomorrow.'}</Text>
               <Button label="Log something" size="md" onClick={() => openLog('meal')} />
             </Card>
           </section>
           <section className="flex flex-col gap-3">
             <SectionHeader label="How to earn" />
             <Card className="flex flex-col gap-2">
-              <Text>Every day, your 1st log earns 10 coins, the 2nd 8, the 3rd 5 and the 4th 3.</Text>
+              <Text>Every day, your first meal, first workout and first activity each earn coins: 10 for the first, 8 for the second and 5 for the third (23 a day). More logs of the same kind are saved but earn nothing.</Text>
               <Text variant="footnote" tone="muted">
                 Meals, workouts at home or another gym, walks, sports — and what Gymmigo records for you (gym sessions, runs, Migo plans done) all count.
                 Logs for past days help Migo but earn no coins. Deleting a log takes its coins back.

@@ -16,6 +16,7 @@ import { usePageTitle } from './usePageTitle';
 import { communityNav, gymIcon as GymIcon, gymNav, isActive, roleNav, type NavItem } from './navConfig';
 import { ModeSwitch } from '../components/community/ModeSwitch';
 import { hasCommunity, isCommunityPath, lastMode, rememberMode } from '../features/community/mode';
+import { startActivity, stopActivity, trackPage } from '../features/usage/appActivity';
 import { useSidebarCollapsed } from './useSidebarCollapsed';
 import AppErrorBoundary from '../components/AppErrorBoundary';
 import LogSheet from '../components/logs/LogSheet';
@@ -63,6 +64,16 @@ export default function MainLayout() {
     }
     rememberMode(inCommunity ? 'community' : 'fitness');
   }, [communityOn, inCommunity, location.pathname, location.search, navigate]);
+
+  // App usage for Migo (members and trainers): page names in batches, never content.
+  useEffect(() => {
+    if (!communityOn) return;
+    startActivity();
+    return stopActivity;
+  }, [communityOn, user?.id]);
+  useEffect(() => {
+    if (communityOn) trackPage(location.pathname + location.search);
+  }, [communityOn, location.pathname, location.search]);
   const showLocation = !isOwner;
   const here = (item: NavItem) => isActive(item, location.pathname, location.search);
 
