@@ -33,7 +33,15 @@ export function Sheet({ open, onClose, title, eyebrow, children, footer, dismiss
 
   useEffect(() => {
     if (!open || !dismissible) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // Esc on an open dropdown just closes the dropdown, not the sheet.
+      if ((e.target as HTMLElement | null)?.tagName === 'SELECT') return;
+      // With sheets stacked, only the top one closes.
+      const sheets = document.querySelectorAll('[data-sheet-panel]');
+      if (panel.current && sheets.length && sheets[sheets.length - 1] !== panel.current) return;
+      onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, dismissible, onClose]);
@@ -44,6 +52,7 @@ export function Sheet({ open, onClose, title, eyebrow, children, footer, dismiss
       <div className="absolute inset-0 animate-fade-in bg-overlay" onClick={dismissible ? onClose : undefined} aria-hidden />
       <div
         ref={panel}
+        data-sheet-panel
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
