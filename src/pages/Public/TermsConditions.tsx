@@ -53,7 +53,6 @@ export default function TermsConditions() {
                   <li>• Discover & join gyms near you</li>
                   <li>• QR-based check-ins & attendance</li>
                   <li>• AI-powered fitness coaching</li>
-                  <li>• Club Road badges & rewards</li>
                   <li>• Book personal trainers</li>
                   <li>• FitCard sharing & social</li>
                 </ul>
@@ -156,7 +155,7 @@ export default function TermsConditions() {
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
-                  <span><strong className="text-ink-muted">Club Rewards:</strong> Rewards earned through the Club Road gamification system are redeemable at participating gyms. Rewards have no cash value and are subject to gym-specific terms.</span>
+                  <span><strong className="text-ink-muted">Online Payments:</strong> Members may pay gyms and trainers online through our payment partner. A fee of 3–4% per online payment, including payment gateway charges, is deducted before the amount is paid out to the gym or trainer. Payments made directly at a gym's desk carry no Gymmigo fee.</span>
                 </li>
               </ul>
             </div>
@@ -208,7 +207,7 @@ export default function TermsConditions() {
                   <Ban size={16} className="text-ink-subtle mt-0.5 shrink-0" />
                   <div>
                     <strong className="text-ink-muted">Fraud & Manipulation:</strong>
-                    <span className="text-ink-subtle"> Generating fabricated check-ins, spoofing GPS location, manipulating attendance parameters, or gaming the Club Road scoring system.</span>
+                    <span className="text-ink-subtle"> Generating fabricated check-ins, spoofing GPS location, manipulating attendance parameters.</span>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -252,7 +251,7 @@ export default function TermsConditions() {
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
-                  <span><strong className="text-ink-muted">Reward Fulfillment:</strong> Gym owners participating in Club Road must honor reward claims made by eligible members in a timely manner.</span>
+                  <span><strong className="text-ink-muted">Pricing and Setup Deposit:</strong> The Gymmigo platform is free for gyms. Gyms pay a one-time setup deposit of ₹5,000–₹10,000, as agreed in their contract, which is refunded when the contract ends.</span>
                 </li>
               </ul>
             </div>
@@ -288,7 +287,7 @@ export default function TermsConditions() {
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
-                  <span><strong className="text-ink-muted">Club Road Tiers:</strong> Club tier progression is based on cumulative activity points. Zenrevo reserves the right to modify tier thresholds, badge requirements, and reward structures.</span>
+                  <span><strong className="text-ink-muted">Community Content:</strong> Posts, stories and comments must follow our community guidelines. Zenrevo may remove content or restrict accounts that break them.</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
@@ -333,7 +332,7 @@ export default function TermsConditions() {
             <h2> 11. Intellectual Property
             </h2>
             <div className="rounded-2xl bg-surface p-6 border-border space-y-3">
-              <p className="text-sm text-ink-subtle leading-relaxed">All content, features, and functionality of the Platform — including but not limited to the Gymmigo brand, logos, design system, AI algorithms, Club Road system, FitCard design, and software code — are the exclusive property of Zenrevo and are protected by international copyright, trademark, and intellectual property laws.</p>
+              <p className="text-sm text-ink-subtle leading-relaxed">All content, features, and functionality of the Platform — including but not limited to the Gymmigo brand, logos, design system, AI algorithms, Fitness Card design, and software code — are the exclusive property of Zenrevo and are protected by international copyright, trademark, and intellectual property laws.</p>
               <p className="text-sm text-ink-subtle">Users retain ownership of content they upload (profile photos, gym images) but grant Zenrevo a non-exclusive license to display such content within the Platform.</p>
             </div>
           </section>

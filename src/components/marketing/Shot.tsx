@@ -18,7 +18,23 @@ export type ShotName =
   | 'owner-members'
   | 'trainer-home'
   | 'trainer-packages'
-  | 'checkout';
+  | 'checkout'
+  | 'owner-dashboard'
+  | 'owner-invoices'
+  | 'owner-pos'
+  | 'owner-analytics'
+  | 'owner-reminders'
+  | 'owner-plans'
+  | 'trainer-dashboard'
+  | 'trainer-packages-web'
+  | 'trainer-profile'
+  | 'member-home'
+  | 'member-gym'
+  | 'member-memberships'
+  | 'member-migo'
+  | 'member-community'
+  | 'member-card'
+  | 'member-notifications';
 
 type Props = {
   name: ShotName | 'web-plans';

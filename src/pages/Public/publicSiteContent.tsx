@@ -1,4 +1,5 @@
 import type { ShotName } from '../../components/marketing/Shot';
+import { PRICING } from './productFacts';
 
 export const SHOP_URL = 'https://shop.gymmigo.in';
 export const WHATSAPP_PHONE = '917208221615';
@@ -13,7 +14,12 @@ export const homeFaqs: Faq[] = [
   {
     question: 'How much does Gymmigo cost?',
     answer:
-      'The app is free to download and use as a member. Gym memberships and trainer packages are priced by each gym or trainer, and you see the full amount before you confirm. Gyms pay for the owner tools; see Pricing.',
+      `Nothing for members and trainers. Gyms use the full platform free too: there is a one-time setup deposit of ${PRICING.setupDeposit}, refunded when your contract ends, and a ${PRICING.onlineFee} fee only on payments members make online. Payments taken at your desk carry no fee.`,
+  },
+  {
+    question: 'Who is Gymmigo for?',
+    answer:
+      'Three people at once. Gym owners run memberships, billing, check-ins and staff from it. Members use the app to join, check in, train, run, talk to Migo and share progress. Trainers sell packages and manage clients. Everyone sees the same memberships and sessions, so nothing is typed twice.',
   },
   {
     question: 'Which cities is it in?',
@@ -63,7 +69,7 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
     leadRole: 'member',
     eyebrow: 'For members',
     title: 'Your gym, your runs and your plan, in one app.',
-    lead: 'Find a gym near you, check in with a QR code, follow a plan you approved, and run with friends on a live map. Free to use as a member.',
+    lead: 'Find a gym near you, join and pay in the app, check in with a QR code, follow a plan Migo drafts for you, run with friends and share your progress. Free for members.',
     primary: { label: 'Open the web app', to: 'app' },
     secondary: { label: 'Get it on Google Play', to: 'store' },
     hero: ['sports-home', 'gym-profile'],
@@ -72,16 +78,16 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       {
         title: 'Pick a gym the way you pick a café.',
         body: 'Explore shows partner gyms around you with passes, facilities, reviews and how crowded it is right now.',
-        points: ['Compare monthly, quarterly and day passes', 'See live occupancy before you leave home', 'Choose a plan in the app and pay at the front desk'],
+        points: ['Compare monthly, quarterly and day passes', 'See live occupancy before you leave home', 'Pay online in the app, or pick a plan and pay at the desk'],
         shot: 'find-gyms',
         alt: 'Explore screen listing gyms near Andheri East with filters',
       },
       {
         title: 'Check in, and the rest keeps itself.',
-        body: 'Scan the QR code at the desk. Your visits and streak update on their own.',
-        points: ['Your FitCard is a QR identity for every partner gym', 'Bills, payments and receipts in one place', 'Invite a friend for a free trial with your FitCard link'],
+        body: 'Scan the QR code at the desk. Your visits, streak, bills and receipts update on their own, and your Fitness Card shows your stats, PRs and gym in one shareable card.',
+        points: ['One QR identity for every partner gym', 'Bills, payments and receipts in one place', 'Share your Fitness Card or invite friends with your link'],
         shot: 'fitcard',
-        alt: 'FitCard with QR code, Fitness ID and visit streak',
+        alt: 'Fitness Card with QR code, Fitness ID and visit streak',
       },
       {
         title: 'A coach that asks before it plans.',
@@ -93,14 +99,21 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       {
         title: 'Run alone or with the whole city.',
         body: 'Record runs, walks and rides with GPS. Join the Gymmigo Run Club or make a room for friends and see everyone on one map.',
-        points: ['Splits, pace and climb for every kilometre', 'Heart rate from your watch through Health Connect or Apple Health', 'The start and end of your route stay hidden from others'],
+        points: ['Splits, pace and climb for every kilometre', 'Steps, heart rate and sleep from Health Connect or Apple Health', 'The start and end of your route stay hidden from others'],
         shot: 'run-together',
         alt: 'Live room map with four runners and a leaderboard',
+      },
+      {
+        title: 'A community that trains.',
+        body: 'Post workouts, progress photos and 24-hour stories. Tag your workout buddies and your gym, add a track, and keep it to close friends if you like.',
+        points: ['Polls, workout stats and challenge stickers in stories', 'Private accounts, follow requests and Hidden Words', 'Save posts into collections like “Leg day ideas”'],
+        shot: 'member-community',
+        alt: 'Community feed with posts from gym members',
       },
     ],
     steps: [
       { title: 'Set your area', body: 'Choose where you train so Explore shows gyms near you.' },
-      { title: 'Join a gym', body: 'Pick a pass in the app and pay at the gym.' },
+      { title: 'Join a gym', body: 'Pick a pass and pay online, or pay at the desk.' },
       { title: 'Check in', body: 'Scan the QR at the desk on every visit.' },
       { title: 'Train and run', body: 'Follow your plan, log your days, join the Run Club.' },
     ],
@@ -115,7 +128,7 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
     leadRole: 'owner',
     eyebrow: 'For gym owners',
     title: 'Run your gym from your phone, with the desk work done for you.',
-    lead: 'Memberships, check-ins, GST invoices, reminders, a desk POS and staff. One account for one gym or several.',
+    lead: `Memberships, check-ins, GST invoices, reminders, a desk POS, staff, trainers and online payments, for one gym or several. Free to use: a refundable ${PRICING.setupDeposit} setup deposit, and ${PRICING.onlineFee} only on online payments.`,
     primary: { label: 'List your gym', to: 'lead' },
     secondary: { label: 'See pricing', to: 'pricing' },
     hero: ['owner-home', 'owner-members'],
@@ -130,17 +143,17 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       },
       {
         title: 'Dues collect themselves.',
-        body: 'GST invoices with part payments, automatic WhatsApp and push reminders before a membership ends and when a bill is overdue, and a desk POS with stock.',
-        points: ['Reminders on the days you choose', 'FitCard sharing brings referral leads to your Leads tab', 'Spot members at risk before they stop coming'],
-        shot: 'owner-members',
-        alt: 'Members screen with dues, renewals and reminders',
+        body: 'GST invoices with part payments, automatic WhatsApp and push reminders before a membership ends and when a bill is overdue, a desk POS with stock, and online payments that land in your bank.',
+        points: ['Reminders on the days you choose', `Members can pay online; ${PRICING.onlineFee} per online payment, nothing on desk payments`, 'Fitness Card sharing brings referral leads to your Leads tab'],
+        shot: 'owner-invoices',
+        alt: 'Money screen with GST settings, dues of ₹55,140 and overdue invoices',
       },
       {
         title: 'Know how the month is going.',
         body: 'Revenue, expenses, invoices and products for each gym, plus live occupancy so you know when the floor is busy.',
         points: ['Invoices with paid, pending and cancelled states', 'Expenses and products alongside memberships', 'Separate numbers for each branch'],
-        shot: 'owner-home',
-        alt: 'Owner home showing members, monthly revenue and occupancy for two gyms',
+        shot: 'owner-analytics',
+        alt: 'Gym analytics with money collected, dues and active members for the last 30 days',
       },
     ],
     steps: [
@@ -149,11 +162,13 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       { title: 'Run the floor', body: 'QR check-ins, staff roles and daily occupancy.' },
       { title: 'Keep them coming', body: 'Reminders, reviews and referral leads.' },
     ],
+    note: `Free platform · ${PRICING.setupDeposit} refundable setup deposit · ${PRICING.onlineFee} on online payments only`,
     faqs: [
       { question: 'Can I import my existing members?', answer: 'Yes. Download the Excel template, fill it in and import it. You can export the full list any time.' },
-      { question: 'Do members pay through Gymmigo?', answer: 'Members choose a plan in the app and pay at your front desk. You record the payment and the membership becomes active.' },
+      { question: 'Do members pay through Gymmigo?', answer: `Either way. Members can pay online in the app (you receive it minus ${PRICING.onlineFee}, paid out to your bank), or choose a plan and pay at your desk, which you record in Gymmigo at no fee.` },
       { question: 'Can I manage more than one branch?', answer: 'Yes. Each gym has its own members, plans, finance and staff, under one owner account.' },
-      { question: 'How is it priced?', answer: 'By your gym size and the tools you need. We agree the price on a call; see Pricing for the three setups.' },
+      { question: 'How is it priced?', answer: `Gymmigo is free for gyms. You pay a one-time setup deposit of ${PRICING.setupDeposit}, which we refund when your contract ends, and ${PRICING.onlineFee} on payments members make online. Desk payments are free.` },
+      { question: 'Can trainers work with my gym?', answer: 'Yes. Invite trainers to your gym, assign personal training to members and see their sessions.' },
     ],
   },
   trainers: {
@@ -161,8 +176,9 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
     leadRole: 'trainer',
     eyebrow: 'For trainers',
     title: 'Your clients, sessions and packages, without the spreadsheet.',
-    lead: 'Publish packages, take bookings and keep every session in one calendar. Trainer accounts are opening in stages; tell us about your practice to get early access.',
-    primary: { label: 'Request early access', to: 'lead' },
+    lead: 'Publish packages, take bookings, get paid in cash or online and keep every session in one calendar. Free for trainers: create your profile in the app and our team verifies it.',
+    primary: { label: 'Create your trainer profile', to: 'app' },
+    secondary: { label: 'Talk to us', to: 'lead' },
     hero: ['trainer-home', 'trainer-packages'],
     heroAlt: ['Trainer home with clients, sessions and completion rate', 'Packages screen with a 12-session strength pack'],
     sections: [
@@ -176,50 +192,40 @@ export const rolePages: Record<RolePage['slug'], RolePage> = {
       {
         title: 'A day you can see at a glance.',
         body: 'New requests, today’s sessions and your completion rate on one screen. Go online when you are taking clients.',
-        points: ['Accept or decline booking requests', 'Reschedule or cancel sessions when plans change', 'Earnings for today and this month'],
-        shot: 'trainer-home',
-        alt: 'Trainer home showing 18 clients, 342 sessions and new requests',
+        points: ['Accept or decline booking requests', 'Reschedule or cancel sessions when plans change', `Cash or online payments (${PRICING.onlineFee} on online), with payouts to your bank`],
+        shot: 'trainer-dashboard',
+        alt: 'Trainer home with today’s sessions, earnings this month and cash due',
       },
     ],
     steps: [
-      { title: 'Build your profile', body: 'Certifications, specialities, photos and where you train.' },
+      { title: 'Build your profile', body: 'Certifications, specialities, photos and where you train. We verify it.' },
       { title: 'Publish packages', body: 'Sessions, plans and prices members can book.' },
       { title: 'Take bookings', body: 'Accept requests and schedule sessions.' },
       { title: 'Grow by reviews', body: 'Clients rate you after their sessions.' },
     ],
     faqs: [
-      { question: 'Can I sign up as a trainer today?', answer: 'Trainer accounts are opening in stages. Request early access and we will set you up.' },
+      { question: 'Can I sign up as a trainer today?', answer: 'Yes. Create your trainer profile in the app; once our team verifies it, members can find and book you.' },
+      { question: 'What does it cost?', answer: `Nothing to use. If a client pays you online through Gymmigo, ${PRICING.onlineFee} is deducted before the payout. Cash payments carry no fee.` },
+      { question: 'Can I work with a gym?', answer: 'Yes. Gyms can invite you, and they can assign their members to you for personal training.' },
       { question: 'Can I train clients online?', answer: 'Yes. Each package says whether it is online, at a gym or a home visit.' },
     ],
-    note: 'Trainer sign-up is invite-only for now.',
   },
 };
 
-export const pricingPlans = [
-  {
-    name: 'Launch',
-    audience: 'Independent gyms starting with digital memberships',
-    price: 'Talk to us',
-    features: ['Gym listing and profile', 'Membership plan setup', 'QR attendance', 'Member list basics', 'Reviews and gallery', 'WhatsApp onboarding support'],
-  },
-  {
-    name: 'Growth',
-    audience: 'Gyms that want retention, finance and leads',
-    price: 'Custom quote',
-    featured: true,
-    features: ['Everything in Launch', 'Excel member import and export', 'Finance and products', 'Automated reminders', 'Referral lead tracking', 'Owner analytics'],
-  },
-  {
-    name: 'Network',
-    audience: 'Multi-location operators and premium brands',
-    price: 'Custom quote',
-    features: ['Everything in Growth', 'Multiple gyms under one account', 'Team and manager roles', 'Branch-level analytics', 'Priority support', 'Trainer and shop rollout help'],
-  },
+export const pricingRows: Array<{ item: string; value: string; detail: string }> = [
+  { item: 'Gymmigo for gyms', value: PRICING.platform, detail: 'Every owner tool: members, check-ins, billing, reminders, POS, staff, trainers, branches and analytics. No monthly fee.' },
+  { item: 'Setup deposit', value: PRICING.setupDeposit, detail: 'One time, depending on your gym size and branches. Refunded in full when your contract ends.' },
+  { item: 'Online payments', value: `${PRICING.onlineFee} per payment`, detail: 'Only when a member pays online through Gymmigo. Includes payment-gateway charges; deducted before the payout to your bank.' },
+  { item: 'Payments at your desk', value: PRICING.deskFee, detail: 'Cash, UPI or card you collect yourself and record in Gymmigo.' },
+  { item: 'Members', value: 'Free', detail: 'The app, Migo, runs, community and the Fitness Card cost members nothing.' },
+  { item: 'Trainers', value: 'Free', detail: `Profile, packages and bookings are free. Online bookings carry the same ${PRICING.onlineFee}.` },
 ];
 
 export const pricingFaqs: Faq[] = [
-  { question: 'Why is there no price on the page?', answer: 'Gyms differ a lot in size, branches and what they want switched on. We would rather agree a fair monthly price on a short call than publish a number that fits nobody.' },
-  { question: 'Do members pay anything to Gymmigo?', answer: 'No. Members use the app free. They pay your gym for the membership, at your front desk.' },
-  { question: 'Can we start small and add tools later?', answer: 'Yes. You can start with the listing, plans and QR check-in, and add finance, reminders or more branches when they need them.' },
+  { question: 'Is Gymmigo really free for gyms?', answer: `Yes. There is no monthly or per-member fee. Gymmigo earns only from the ${PRICING.onlineFee} on online payments.` },
+  { question: 'What is the setup deposit for, and when do I get it back?', answer: `It is a one-time deposit of ${PRICING.setupDeposit}, depending on your gym size and number of branches. It covers onboarding and is refunded in full when your contract ends.` },
+  { question: 'Who pays the online payment fee?', answer: `It comes out of the amount the member pays: on a ₹1,500 membership paid online, you receive ₹1,440–₹1,455. Members don’t pay extra.` },
+  { question: 'Do I have to accept online payments?', answer: 'No. Online payments are optional. You can keep collecting at the desk and record payments in Gymmigo at no cost.' },
+  { question: 'Do members pay anything to Gymmigo?', answer: 'No. Members use the app free. They pay your gym for the membership, online or at your desk.' },
   { question: 'How long does setup take?', answer: 'Usually a day or two: your gym profile, plans and an Excel import of current members. We help over WhatsApp while you do it.' },
 ];
