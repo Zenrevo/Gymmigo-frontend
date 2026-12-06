@@ -57,10 +57,23 @@ export const CUSTOM_FIELDS: Record<string, FieldSpec[]> = {
   ],
 };
 
+const opt = (...v: string[]) => v.map(x => ({ value: x, label: x.charAt(0).toUpperCase() + x.slice(1) }));
+/** Fields with a fixed set of values: shown as dropdowns (keyed "entity:op:field", or "*:field" for any action). */
+const FIELD_OPTIONS: Record<string, { value: string; label: string }[]> = {
+  'gym:member.edit:status': opt('pending', 'active', 'expired', 'cancelled', 'suspended'),
+  'gym:member.edit:payment_method': opt('cash', 'upi', 'card', 'bank', 'online'),
+  '*:gender': opt('male', 'female', 'other'),
+  '*:duration_type': opt('day', 'week', 'month', 'fixed'),
+  'trainer:availability.set:session_type': opt('online', 'offline', 'both'),
+};
+
 export function fieldsFor(entity: Entity, op: CatalogOp | undefined): FieldSpec[] {
   const custom = CUSTOM_FIELDS[`${entity}:${op?.op}`];
   if (custom) return custom;
-  return (op?.fields ?? []).map(f => ({ name: f.name, kind: kindOf(f.name, f.type), required: f.required, help: f.description ?? undefined }));
+  return (op?.fields ?? []).map(f => {
+    const options = FIELD_OPTIONS[`${entity}:${op?.op}:${f.name}`] ?? FIELD_OPTIONS[`*:${f.name}`];
+    return { name: f.name, kind: options ? 'select' : kindOf(f.name, f.type), options, required: f.required, help: f.description ?? undefined };
+  });
 }
 
 export const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
