@@ -9,6 +9,8 @@ import { passwordChecks } from './password';
 
 type Step =
   | { kind: 'credentials' }
+  | { kind: 'forgot' }
+  | { kind: 'reset'; token: string; username: string; phone: string | null }
   | { kind: 'otp'; token: string; phone: string }
   | { kind: 'setup'; token: string; phoneLocked: boolean; phoneMasked: string | null; username: string; codeSentTo?: string };
 
@@ -51,7 +53,9 @@ export default function AdminLogin() {
         </div>
         <Card padding="lg">
           {step.kind === 'credentials' ? (
-            <Credentials busy={busy} error={error} expired={!!expired} onSubmit={(u, p) => call(() => adminPost<LoginStep>('/auth/login', { username: u, password: p })).then(r => r && onLogin(r))} />
+            <Credentials busy={busy} error={error} expired={!!expired} onForgot={() => { setError(''); setStep({ kind: 'forgot' }); }} onSubmit={(u, p) => call(() => adminPost<LoginStep>('/auth/login', { username: u, password: p })).then(r => r && onLogin(r))} />
+          ) : step.kind === 'forgot' || step.kind === 'reset' ? (
+            <ForgotPassword step={step} setStep={s => { setError(''); setStep(s); }} busy={busy} error={error} call={call} onDone={startSession} />
           ) : step.kind === 'otp' ? (
             <OtpStep
               phone={step.phone}
@@ -77,7 +81,7 @@ function ErrorLine({ error }: { error: string }) {
   return error ? <p role="alert" className="t-footnote mt-3 rounded-gm-md bg-danger-soft px-3 py-2 text-danger">{error}</p> : null;
 }
 
-function Credentials({ busy, error, expired, onSubmit }: { busy: boolean; error: string; expired: boolean; onSubmit: (u: string, p: string) => void }) {
+function Credentials({ busy, error, expired, onSubmit, onForgot }: { busy: boolean; error: string; expired: boolean; onSubmit: (u: string, p: string) => void; onForgot: () => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const submit = (e: FormEvent) => {
@@ -94,6 +98,9 @@ function Credentials({ busy, error, expired, onSubmit }: { busy: boolean; error:
       <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
       <ErrorLine error={error} />
       <Button type="submit" label="Continue" icon={KeyRound} loading={busy} disabled={!username.trim() || !password} fullWidth />
+      <button type="button" onClick={onForgot} className="t-footnote self-center font-semibold text-ink-muted underline underline-offset-4 hover:text-ink">
+        Forgot password?
+      </button>
     </form>
   );
 }
@@ -188,6 +195,79 @@ function Setup({ step, setStep, busy, error, call, onDone }: {
       <ErrorLine error={error} />
       <Button type="submit" label="Save and sign in" icon={ShieldCheck} loading={busy} disabled={otp.length < 6 || !strong || password !== confirm || username.trim().length < 4} fullWidth />
       <Button type="button" size="sm" variant="ghost" label="Resend code" disabled={busy} onClick={sendCode} />
+    </form>
+  );
+}
+
+type ForgotStart = { challenge_token: string; phone_masked: string | null };
+
+/** Forgot password: a code goes to the admin's verified phone, then a new password signs them in. */
+function ForgotPassword({ step, setStep, busy, error, call, onDone }: {
+  step: Extract<Step, { kind: 'forgot' | 'reset' }>;
+  setStep: (s: Step) => void;
+  busy: boolean;
+  error: string;
+  call: <T>(fn: () => Promise<T>) => Promise<T | null>;
+  onDone: (s: Session) => void;
+}) {
+  const [username, setUsername] = useState(step.kind === 'reset' ? step.username : '');
+  const [otp, setOtp] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const checks = passwordChecks(password, username);
+  const strong = checks.every(c => c.ok);
+
+  const send = async (e?: FormEvent) => {
+    e?.preventDefault();
+    const name = username.trim().toLowerCase();
+    const r = await call(() => adminPost<ForgotStart>('/auth/password/forgot', { username: name }));
+    if (r) setStep({ kind: 'reset', token: r.challenge_token, username: name, phone: r.phone_masked });
+  };
+
+  const reset = async (e: FormEvent) => {
+    e.preventDefault();
+    if (step.kind !== 'reset') return;
+    const r = await call(() => adminPost<Session>('/auth/password/reset', { challenge_token: step.token, otp, new_password: password }));
+    if (r) onDone(r);
+  };
+
+  if (step.kind === 'forgot') {
+    return (
+      <form onSubmit={send} className="flex flex-col gap-4">
+        <div>
+          <Text variant="h2" as="h1">Reset your password</Text>
+          <Text tone="muted" className="mt-1">Enter your admin username. We’ll send a code to the phone you verified.</Text>
+        </div>
+        <TextField label="Username" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} autoFocus />
+        <ErrorLine error={error} />
+        <Button type="submit" label="Send code" icon={Smartphone} loading={busy} disabled={username.trim().length < 3} fullWidth />
+        <Button type="button" size="sm" variant="ghost" label="Back to sign in" onClick={() => setStep({ kind: 'credentials' })} />
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={reset} className="flex flex-col gap-4">
+      <div>
+        <Text variant="h2" as="h1">Choose a new password</Text>
+        <Text tone="muted" className="mt-1">
+          {step.phone ? `If ${step.username} is an admin account, we sent a 6-digit code to ${step.phone}.` : `If ${step.username} is an admin account with a verified phone, we sent it a 6-digit code.`}
+        </Text>
+      </div>
+      <OtpInput value={otp} onChange={setOtp} autoFocus error={!!error} />
+      <TextField label="New password" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
+      <ul className="grid grid-cols-2 gap-1">
+        {checks.map(c => (
+          <li key={c.label} className={c.ok ? 't-caption text-success' : 't-caption text-ink-subtle'}>{c.ok ? '✓' : '•'} {c.label}</li>
+        ))}
+      </ul>
+      <TextField label="Confirm password" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" error={confirm && confirm !== password ? 'Passwords don’t match.' : undefined} />
+      <ErrorLine error={error} />
+      <Button type="submit" label="Reset and sign in" icon={ShieldCheck} loading={busy} disabled={otp.length < 6 || !strong || password !== confirm} fullWidth />
+      <div className="flex justify-between">
+        <Button type="button" size="sm" variant="ghost" label="Back to sign in" onClick={() => setStep({ kind: 'credentials' })} />
+        <Button type="button" size="sm" variant="ghost" label="Resend code" disabled={busy} onClick={() => send()} />
+      </div>
     </form>
   );
 }
