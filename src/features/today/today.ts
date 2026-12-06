@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Dumbbell, Flame, IndianRupee, Moon, Salad, Sparkles, Target, Utensils, type LucideIcon } from 'lucide-react';
 import { memberHomeApi, type LogKind, type TodayTask, type TodayTasks } from '../../api/memberHome';
@@ -69,16 +70,33 @@ export function useCoins(enabled = true) {
 /** After a log changes: coins, tasks, day pages and analytics refresh. */
 export function useRefreshAfterLog() {
   const qc = useQueryClient();
-  return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: todayKeys.coins }),
-      qc.invalidateQueries({ queryKey: todayKeys.tasks }),
-      qc.invalidateQueries({ queryKey: ['member', 'day'] }),
-      qc.invalidateQueries({ queryKey: ['member', 'analytics'] }),
-    ]);
+  return useCallback(
+    () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: todayKeys.coins }),
+        qc.invalidateQueries({ queryKey: todayKeys.tasks }),
+        qc.invalidateQueries({ queryKey: ['member', 'day'] }),
+        qc.invalidateQueries({ queryKey: ['member', 'analytics'] }),
+      ]),
+    [qc],
+  );
 }
 
-export const LADDER = [10, 8, 5, 3];
+/** True when a Migo reply saved or changed the member's logs (day pages, coins and analytics must refresh). */
+export function migoChangedLogs(changed?: string[] | null): boolean {
+  return Array.isArray(changed) && changed.includes('logs');
+}
+
+/** One reward per segment (meal, workout, activity) a day: the first earned pays 10, the second 8, the third 5. */
+export const LADDER = [10, 8, 5];
+
+/** What a log of `kind` earns right now (0 when that segment already earned today). */
+export function segmentReward(c: { next_reward: number; open_segments?: LogKind[]; earned_segments?: LogKind[] } | undefined, kind: LogKind): number {
+  if (!c) return 0;
+  if (c.earned_segments?.includes(kind)) return 0;
+  if (c.open_segments && !c.open_segments.includes(kind)) return 0;
+  return c.next_reward;
+}
 
 // ─── Where things go (app screen names → website routes) ──────────────────
 

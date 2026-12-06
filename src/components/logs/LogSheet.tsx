@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Button, Chip, SegmentedControl, Sheet, Text, TextField, useToast } from '../kit';
 import { memberHomeApi, type LogKind } from '../../api/memberHome';
 import { getApiErrorMessage } from '../../utils/api';
-import { logSheet, useCoins, useRefreshAfterLog } from '../../features/today/today';
+import { trackAction } from '../../features/usage/appActivity';
+import { logSheet, segmentReward, useCoins, useRefreshAfterLog } from '../../features/today/today';
 import { ACTIVITY_TYPES, emptyForm, INTENSITIES, MEAL_TYPES, PLACES, toNewLog, WORKOUT_TYPES, type LogForm } from './logForm';
 
 const TITLES: Record<LogKind, string> = { meal: 'Log a meal', workout: 'Log a workout', activity: 'Log an activity' };
@@ -32,7 +33,8 @@ export default function LogSheet() {
   const close = () => logSheet.set({ open: false });
   const set = (patch: Partial<LogForm>) => setF(p => ({ ...p, ...patch }));
   const isToday = !date || date === todayIso();
-  const reward = isToday ? coins.data?.next_reward ?? 0 : 0;
+  const reward = isToday ? segmentReward(coins.data, kind) : 0;
+  const segmentDone = !!coins.data?.earned_segments?.includes(kind);
 
   const save = async () => {
     const { body, error: e } = toNewLog(kind, f, isToday ? undefined : date);
@@ -41,6 +43,7 @@ export default function LogSheet() {
     setError(null);
     try {
       const res = await memberHomeApi.addLog(body);
+      trackAction(`log:${kind}`);
       await refresh();
       toast({ tone: 'success', title: res.coins_earned ? `Logged · +${res.coins_earned} Migo Coins` : 'Logged' });
       close();
@@ -120,8 +123,10 @@ export default function LogSheet() {
           <Text variant="caption" tone="subtle">
             {isToday
               ? reward
-                ? `Your next log today earns ${reward} Migo Coins.`
-                : 'You’ve earned all of today’s coins. Logs still help Migo coach you.'
+                ? `Your first ${kind} today earns ${reward} Migo Coins.`
+                : segmentDone
+                  ? `You’ve earned today’s ${kind} coins. More ${kind} logs still help Migo coach you.`
+                  : 'You’ve earned all of today’s coins. Logs still help Migo coach you.'
               : 'Logs for past days help Migo, but earn no coins.'}
           </Text>
         )}

@@ -5,7 +5,7 @@ import { BarChart, Card, SectionHeader, compactValue, type Bar } from '../../com
 import { memberHomeApi, type LogKind } from '../../api/memberHome';
 import { http } from '../../api/envelope';
 import { cellDate, type Cell } from './cellDate';
-import { LADDER, openLog, todayKeys, useCoins } from '../today/today';
+import { LADDER, openLog, segmentReward, todayKeys, useCoins } from '../today/today';
 
 const fmtDay = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-IN', opts);
 
@@ -32,6 +32,7 @@ export function TodayLogCard() {
           {KINDS.map(k => {
             const done = logged.has(k.kind);
             const Icon = done ? Check : k.icon;
+            const pays = segmentReward(coins.data, k.kind);
             return (
               <button
                 key={k.kind}
@@ -41,6 +42,7 @@ export function TodayLogCard() {
                 className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-gm-lg transition-transform active:scale-[0.97] ${done ? 'bg-success-soft text-success' : 'bg-surface-sunken text-accent-text'}`}>
                 <Icon size={20} />
                 <span className="t-callout text-ink">{k.label}</span>
+                <span className={`t-label-sm ${pays ? 'text-accent-text' : 'text-ink-subtle'}`}>{pays ? `+${pays}` : done ? 'Earned' : '\u00a0'}</span>
               </button>
             );
           })}
@@ -51,7 +53,7 @@ export function TodayLogCard() {
               <span key={n} className={`h-1.5 w-[18px] rounded-gm-xs ${i < earned ? 'bg-accent' : 'bg-surface-sunken'}`} />
             ))}
           </div>
-          <span className="t-caption text-ink-subtle">{next ? `Next log +${next} Migo Coins` : 'All of today’s coins earned'}</span>
+          <span className="t-caption text-ink-subtle">{next ? `First log of each kind earns coins · next +${next}` : 'All of today’s coins earned'}</span>
         </div>
       </Card>
     </section>

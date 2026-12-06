@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, Suspense } from 'react';
 import PageLoader from '../components/PageLoader';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronsLeft, ChevronsRight, MapPin, Search, Sparkles } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import InfoModal from '../components/InfoModal';
@@ -13,7 +13,10 @@ import { AvatarMenu } from './AvatarMenu';
 import { OPEN_LOCATION_EVENT, OPEN_SWITCHER_EVENT, QuickSwitcher } from './QuickSwitcher';
 import { UpdatesMenu } from './UpdatesMenu';
 import { usePageTitle } from './usePageTitle';
-import { gymIcon as GymIcon, gymNav, isActive, roleNav, type NavItem } from './navConfig';
+import { communityNav, gymIcon as GymIcon, gymNav, isActive, roleNav, type NavItem } from './navConfig';
+import { ModeSwitch } from '../components/community/ModeSwitch';
+import { hasCommunity, isCommunityPath, lastMode, rememberMode } from '../features/community/mode';
+import { startActivity, stopActivity, trackPage } from '../features/usage/appActivity';
 import { useSidebarCollapsed } from './useSidebarCollapsed';
 import AppErrorBoundary from '../components/AppErrorBoundary';
 import LogSheet from '../components/logs/LogSheet';
@@ -43,7 +46,34 @@ export default function MainLayout() {
   const gymMatch = location.pathname.match(/\/app\/gym-owner\/gyms\/([^/\s]+)/);
   const activeGymId = isOwner && gymMatch ? gymMatch[1] : null;
   const branding = gymBranding?.id === activeGymId ? gymBranding : null;
-  const nav = roleNav(role);
+  // Community mode: its own navigation under /app/community (members and trainers).
+  const communityOn = hasCommunity(role);
+  const inCommunity = communityOn && isCommunityPath(location.pathname);
+  const nav = inCommunity ? communityNav() : roleNav(role);
+  const navigate = useNavigate();
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!communityOn) return;
+    // Opening the app lands where you left off (Community or Fitness); after that, remember each switch.
+    if (!opened.current) {
+      opened.current = true;
+      if (location.pathname === '/app/dashboard' && !location.search && lastMode() === 'community') {
+        navigate('/app/community', { replace: true });
+        return;
+      }
+    }
+    rememberMode(inCommunity ? 'community' : 'fitness');
+  }, [communityOn, inCommunity, location.pathname, location.search, navigate]);
+
+  // App usage for Migo (members and trainers): page names in batches, never content.
+  useEffect(() => {
+    if (!communityOn) return;
+    startActivity();
+    return stopActivity;
+  }, [communityOn, user?.id]);
+  useEffect(() => {
+    if (communityOn) trackPage(location.pathname + location.search);
+  }, [communityOn, location.pathname, location.search]);
   const showLocation = !isOwner;
   const here = (item: NavItem) => isActive(item, location.pathname, location.search);
 
@@ -249,7 +279,16 @@ export default function MainLayout() {
               <Link to="/app/dashboard" className="shrink-0 rounded-gm-md md:hidden" aria-label="Gymmigo home">
                 <BrandLogo size={34} showText={false} />
               </Link>
-              {showLocation ? <div className="min-w-0 flex-1">{locationButton(true)}</div> : <div className="flex-1" />}
+              {inCommunity ? (
+                <div className="min-w-0 flex-1">
+                  <ModeSwitch mode="community" />
+                </div>
+              ) : showLocation ? (
+                <div className="min-w-0 flex-1">{locationButton(true)}</div>
+              ) : (
+                <div className="flex-1" />
+              )}
+              {communityOn && !inCommunity ? <ModeSwitch mode="fitness" className="hidden md:inline-flex" /> : null}
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event(OPEN_SWITCHER_EVENT))}
@@ -349,7 +388,7 @@ export default function MainLayout() {
           <>
             <LogSheet />
             <TodayPanel />
-            {location.pathname.startsWith('/app/migo') ? null : <EdgeHandle />}
+            {location.pathname.startsWith('/app/migo') || inCommunity ? null : <EdgeHandle />}
             {onMemberHome ? <TaskStrip /> : null}
           </>
         ) : null}

@@ -24,6 +24,8 @@ import PricingPage from './pages/Public/PricingPage';
 import { activityRoutes } from './routes/activityRoutes';
 import { migoRoutes } from './routes/migoRoutes';
 import { runTogetherRoutes } from './routes/runTogetherRoutes';
+import { communityRoutes } from './routes/communityRoutes';
+import { CommunitySheets } from './routes/communityPages';
 import './index.css';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -45,6 +47,7 @@ const GymProfile = lazy(() => import('./pages/Discovery/GymProfile'));
 const TrainerProfile = lazy(() => import('./pages/Discovery/TrainerProfile'));
 const SessionDetail = lazy(() => import('./pages/Dashboard/SessionDetail'));
 const Profile = lazy(() => import('./pages/Profile/Profile'));
+const MyFitnessCardPage = lazy(() => import('./pages/Profile/MyFitnessCardPage'));
 const WatchGuidePage = lazy(() => import('./pages/Devices/WatchGuidePage'));
 const MyMembershipsPage = lazy(() => import('./pages/Memberships/MyMembershipsPage'));
 const AddGymPage = lazy(() => import('./pages/Dashboard/AddGymPage'));
@@ -151,6 +154,7 @@ const AppRoutes = () => (
       <Route path="trainer/profile" element={<TrainerWorkspaceProfile />} />
       <Route path="sessions/:sessionId" element={<SessionDetail />} />
       <Route path="profile" element={<Profile />} />
+      <Route path="profile/card" element={<MyFitnessCardPage />} />
       <Route path="devices" element={<WatchGuidePage />} />
       <Route path="memberships" element={<MyMembershipsPage />} />
       <Route path="wallet-transactions" element={<Navigate to="/app/profile" replace />} />
@@ -160,6 +164,7 @@ const AppRoutes = () => (
       {migoRoutes}
       {activityRoutes}
       {runTogetherRoutes}
+      {communityRoutes}
       <Route path="*" element={<AppNotFound />} />
       <Route path="gym-owner/add-gym" element={<AddGymPage />} />
       <Route path="gym-owner/gyms/:gymId" element={<GymProvider><GymManageDashboard /></GymProvider>}>
@@ -211,6 +216,9 @@ function App() {
               <NotificationProvider>
                 <NotificationContainer />
                 <DialogHost />
+                <Suspense fallback={null}>
+                  <CommunitySheets />
+                </Suspense>
                 <AppRoutes />
               </NotificationProvider>
           </AuthProvider>

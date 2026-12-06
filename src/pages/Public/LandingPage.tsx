@@ -12,10 +12,13 @@ import { usePageMeta } from '../../components/marketing/usePageMeta';
 import { cn } from '../../components/kit/cn';
 import { PublicSiteFrame, type PublicActions } from './PublicSiteFrame';
 import { homeFaqs } from './publicSiteContent';
+import { PRICING } from './productFacts';
+import { RoleMap } from '../../components/marketing/Diagrams';
+import { ExplainerVideo } from '../../components/marketing/ExplainerVideo';
 
 const STEPS = [
   { title: 'Find a gym', body: 'Compare passes, facilities and how busy it is right now, for gyms around you.' },
-  { title: 'Check in with QR', body: 'Scan at the front desk. Visits and streaks update on their own.' },
+  { title: 'Check in with QR', body: 'Scan the QR at your gym. Visits and streaks update on their own.' },
   { title: 'Train with a plan you approved', body: 'Migo drafts it, you review it, and only then does it land in your calendar.' },
   { title: 'Run with friends', body: 'Record runs with GPS and see your friends on the same live map.' },
 ];
@@ -23,7 +26,7 @@ const STEPS = [
 export default function LandingPage() {
   usePageMeta({
     title: 'Gymmigo: gyms, runs and an AI coach in one app',
-    description: 'Find a gym near you, check in with QR, follow training plans you approve, and run with friends on a live map. Free for members.',
+    description: 'The gym app for members, gym owners and trainers. Join gyms, check in with QR, train with Migo and run with friends. Free for gyms and members.',
   });
   return <PublicSiteFrame active="home">{actions => <Landing actions={actions} />}</PublicSiteFrame>;
 }
@@ -32,11 +35,13 @@ function Landing({ actions }: { actions: PublicActions }) {
   return (
     <>
       <Hero actions={actions} />
+      <Audiences />
+      <ExplainerSection />
       <HowItWorks />
       <FeatureRow
         eyebrow="Gyms"
         title="Pick a gym the way you'd pick a café."
-        body="Explore shows partner gyms near you with their passes, facilities, reviews and live occupancy. Choose a plan in the app, pay at the front desk, and your pass is ready."
+        body="Explore shows partner gyms near you with their passes, facilities, reviews and live occupancy. Choose a plan in the app, pay online or at the desk, and your membership is ready."
         points={['Monthly, quarterly and day passes side by side', 'Live occupancy, so you skip the 7 pm rush', 'A QR check-in that works at every partner gym']}
         shots={['gym-profile', 'checkout']}
         alts={['Iron Haus Fitness gym page with passes, facilities and occupancy', 'Checkout review showing the monthly plan and total due at the gym']}
@@ -89,17 +94,17 @@ function Hero({ actions }: { actions: PublicActions }) {
         <div className="max-w-xl">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-ink-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" /> New: Gymmigo Run Club, a shared map for every run
+              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Now free for every gym in India
             </p>
           </Reveal>
           <Reveal delay={0.05}>
             <h1 className="mt-6 font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[60px] lg:text-[68px]">
-              Your gym, your runs and a coach that knows both.
+              Free gym software, and the app your members love.
             </h1>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 text-[18px] leading-8 text-ink-muted">
-              Find a gym near you, check in with a QR code, follow a training plan you approved, and run with friends on a live map. One app, free for members.
+              Gym owners run memberships, billing and check-ins free. Members join, check in, train with Migo and run with friends. Trainers get booked and paid.
             </p>
           </Reveal>
           <Reveal delay={0.15}>
@@ -211,7 +216,7 @@ function RunsRow() {
               title="Run alone, or with half the city."
             />
             <p className="mt-5 text-[17px] leading-7 text-ink-muted">
-              Record runs, walks and rides with GPS, even with the screen locked. Every day the Gymmigo Run Club starts a fresh shared map: see who is out right now and every route from today. Or open a room for your friends, live or open for up to 30 days.
+              Record runs, walks and rides with GPS. Every day the Gymmigo Run Club starts a fresh shared map: see who is out right now and every route from today. Or open a room for your friends, live or open for up to 30 days.
             </p>
             <Points
               items={[
@@ -245,10 +250,10 @@ function SmallThings() {
       alt: 'Run summary with average heart rate 158 bpm and time in zones',
     },
     {
-      title: 'One FitCard for every gym',
-      body: 'A QR identity for check-ins at any partner gym, with your visits and streak, plus an invite link that gets friends a free trial.',
+      title: 'One Fitness Card for every gym',
+      body: 'A QR identity for check-ins at any partner gym, with your visits, streak and progress in one place.',
       shot: 'fitcard',
-      alt: 'FitCard with QR code, Fitness ID and visit streak',
+      alt: 'Fitness Card with QR code, Fitness ID and visit streak',
     },
   ];
   return (
@@ -311,9 +316,9 @@ function Owners({ actions }: { actions: PublicActions }) {
             Run the gym from your phone. Keep the desk for welcoming people.
           </h2>
           <p className="mt-5 text-[17px] leading-7 text-ink-muted">
-            Approve memberships, check members in, raise invoices and see today’s occupancy, for one gym or several. Bring your members over from Excel on day one.
+            Approve memberships, check members in, raise GST invoices, take payments online or at the desk, and see today’s occupancy, for one gym or several. Bring your members over from Excel on day one. Free for every gym.
           </p>
-          <Points items={['Members, plans and renewals in one list', 'GST invoices, dues and automatic reminders', 'Revenue, expenses and products per gym']} />
+          <Points items={['Members, plans and renewals in one list', 'GST invoices, dues and automatic reminders', 'Online payments paid out to your bank']} />
           <div className="mt-9 flex flex-wrap gap-3">
             <button type="button" onClick={() => actions.openLead('owner', 'landing owners')} className="inline-flex h-12 items-center rounded-full bg-cta px-6 text-[15px] font-semibold text-white transition-colors hover:bg-cta-pressed">
               List your gym
@@ -351,11 +356,11 @@ function Trainers({ actions }: { actions: PublicActions }) {
             <Eyebrow>For trainers</Eyebrow>
             <h2 className="mt-3 font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">Packages, bookings and sessions, without the spreadsheet.</h2>
             <p className="mt-4 text-[17px] leading-7 text-ink-muted">
-              Publish session packs, take booking requests and keep every client in one calendar. Trainer accounts are opening in stages.
+              Create your profile, publish session packs, take bookings paid online or in cash, and keep every client in one calendar. Free to join; profiles are verified by our team.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <button type="button" onClick={() => actions.openLead('trainer', 'landing trainers')} className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-background">
-                Request early access
+                Become a trainer
               </button>
               <Link to="/trainers" className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-ink-muted hover:text-ink">
                 Learn more<span className="sr-only"> about Gymmigo for trainers</span> <ArrowRight size={16} aria-hidden />
@@ -374,22 +379,50 @@ function Trainers({ actions }: { actions: PublicActions }) {
 }
 
 function PricingTeaser() {
+  const items = [
+    { k: 'Gyms', v: PRICING.platform, d: 'No monthly or per-member fee.' },
+    { k: 'Setup deposit', v: PRICING.setupDeposit, d: 'One time, refunded when your contract ends.' },
+    { k: 'Online payments', v: PRICING.onlineFee, d: 'Per payment, gateway charges included.' },
+    { k: 'Desk payments', v: PRICING.deskFee, d: 'Cash or UPI at your desk costs nothing.' },
+  ];
   return (
-    <section className="border-y border-border bg-surface py-20 sm:py-24">
-      <Container className="grid gap-5 md:grid-cols-2">
-        <Reveal className="rounded-3xl border border-border bg-background p-8">
-          <Eyebrow>Members</Eyebrow>
-          <p className="mt-4 font-display text-[40px] font-extrabold tracking-[-0.03em]">Free</p>
-          <p className="mt-3 text-[16px] leading-7 text-ink-muted">The app costs nothing. Gyms and trainers set their own prices, and you see the full amount before you confirm.</p>
-        </Reveal>
-        <Reveal delay={0.08} className="rounded-3xl border border-border bg-background p-8">
-          <Eyebrow>Gyms</Eyebrow>
-          <p className="mt-4 font-display text-[40px] font-extrabold tracking-[-0.03em]">Priced to your size</p>
-          <p className="mt-3 text-[16px] leading-7 text-ink-muted">Three setups, Launch, Growth and Network, agreed on a short call after we understand your gym.</p>
-          <Link to="/pricing" className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-            See what each includes <ArrowRight size={16} />
-          </Link>
-        </Reveal>
+    <section className="border-y border-border bg-surface py-20 sm:py-24" aria-labelledby="pricing-teaser">
+      <Container>
+        <Heading eyebrow="How pricing works" title={<span id="pricing-teaser">Free for gyms. Fair on online payments.</span>} lead="Members and trainers use Gymmigo free too." />
+        <dl className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((it, i) => (
+            <Reveal key={it.k} delay={i * 0.06} className="rounded-3xl border border-border bg-background p-7">
+              <dt className="text-[13px] font-semibold uppercase tracking-wider text-ink-subtle">{it.k}</dt>
+              <dd className="mt-3 font-display text-[30px] font-extrabold tracking-[-0.03em]">{it.v}</dd>
+              <dd className="mt-2 text-[15px] leading-6 text-ink-muted">{it.d}</dd>
+            </Reveal>
+          ))}
+        </dl>
+        <Link to="/pricing" className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+          See the full pricing <ArrowRight size={16} />
+        </Link>
+      </Container>
+    </section>
+  );
+}
+
+function Audiences() {
+  return (
+    <section className="pb-20" aria-labelledby="who-title">
+      <Container>
+        <Heading eyebrow="Who it's for" title={<span id="who-title">One platform, three sides of the gym.</span>} />
+        <RoleMap className="mt-12" />
+      </Container>
+    </section>
+  );
+}
+
+function ExplainerSection() {
+  return (
+    <section className="border-t border-border py-20 sm:py-24" aria-labelledby="video-title">
+      <Container>
+        <Heading eyebrow="See it in 90 seconds" title={<span id="video-title">Gymmigo, explained.</span>} />
+        <ExplainerVideo className="mt-12" />
       </Container>
     </section>
   );

@@ -10,6 +10,9 @@ export type UserCard = {
   city: string | null;
   is_following: boolean;
   follows_you: boolean;
+  /** Private Community account: following sends a request first. */
+  is_private?: boolean;
+  follow_status?: 'following' | 'requested' | 'none';
 };
 
 export type UserProfileCard = UserCard & {

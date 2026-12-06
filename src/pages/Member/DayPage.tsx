@@ -5,6 +5,7 @@ import { AppBar, Badge, Button, Card, ErrorState, PageHeader, SectionHeader, Ske
 import { memberHomeApi, type DayDetail, type DayItem, type LogKind } from '../../api/memberHome';
 import { getApiErrorMessage } from '../../utils/api';
 import { openLog, todayKeys, useRefreshAfterLog } from '../../features/today/today';
+import { plainTitle } from '../../lib/migo/markdownBlocks';
 
 const SOURCE: Record<string, string> = { you: 'You logged', checkin: 'Gym', run: 'GPS', recommendation: 'Migo plan', program: 'Program' };
 const GROUPS: { kind: LogKind; label: string; icon: LucideIcon; empty: string }[] = [
@@ -16,7 +17,7 @@ const GROUPS: { kind: LogKind; label: string; icon: LucideIcon; empty: string }[
 /** One day in full (from the grind map and charts): meals, workouts, activities, Migo plan, health and coins. */
 export default function DayPage() {
   const { date = '' } = useParams();
-  const q = useQuery({ queryKey: todayKeys.day(date), queryFn: () => memberHomeApi.day(date), enabled: /^\d{4}-\d{2}-\d{2}$/.test(date) });
+  const q = useQuery({ queryKey: todayKeys.day(date), queryFn: () => memberHomeApi.day(date), enabled: /^\d{4}-\d{2}-\d{2}$/.test(date), refetchOnMount: 'always', refetchOnWindowFocus: 'always' });
   const title = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }) : 'Day';
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
@@ -58,7 +59,7 @@ function Body({ d, date }: { d: DayDetail; date: string }) {
           <Card className="flex flex-col gap-2">
             {d.plans.map(p => (
               <div key={p.id} className="flex items-center gap-3">
-                <span className="t-subtitle min-w-0 flex-1 truncate text-ink">{p.title || (p.type === 'diet' ? 'Meals' : 'Workout')}</span>
+                <span className="t-subtitle min-w-0 flex-1 truncate text-ink">{plainTitle(p.title) || (p.type === 'diet' ? 'Diet plan' : 'Workout plan')}</span>
                 <Badge label={p.done ? 'Done' : d.is_today ? 'To do' : 'Missed'} tone={p.done ? 'success' : d.is_today ? 'neutral' : 'danger'} />
               </div>
             ))}

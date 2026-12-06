@@ -1,20 +1,23 @@
+import { followLabel, followState } from '../../features/community/logic';
 import { useNavigate } from 'react-router-dom';
 import { UserCheck, UserPlus } from 'lucide-react';
 import { Avatar, Button } from '../../components/kit';
 import type { UserCard } from '../../api/social';
 import { useFollow } from '../../hooks/useRunTogether';
 
-export function FollowButton({ user, size = 'sm' }: { user: Pick<UserCard, 'user_id' | 'is_following' | 'follows_you'>; size?: 'sm' | 'md' }) {
+export function FollowButton({ user, size = 'sm' }: { user: Pick<UserCard, 'user_id' | 'is_following' | 'follows_you' | 'follow_status'>; size?: 'sm' | 'md' }) {
   const follow = useFollow();
-  const on = user.is_following;
+  const state = followState(user);
+  const on = state !== 'none';
   return (
     <Button
       size={size}
       variant={on ? 'secondary' : 'primary'}
       icon={on ? UserCheck : UserPlus}
-      label={on ? 'Following' : user.follows_you ? 'Follow back' : 'Follow'}
+      label={followLabel(state, user.is_following, user.follows_you)}
       onClick={e => {
         e.stopPropagation();
+        // Tapping "Requested" withdraws the request.
         follow.mutate({ userId: user.user_id, follow: !on });
       }}
     />

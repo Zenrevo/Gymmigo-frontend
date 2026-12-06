@@ -59,6 +59,7 @@ export function adminError(e: unknown): { code?: string; message: string } {
   const inner = data?.error ?? (typeof data?.detail === 'object' ? data.detail?.error : undefined);
   if (inner?.message) return { code: inner.code, message: inner.message };
   if (typeof data?.detail === 'string') return { message: data.detail };
+  if (!err.response && !err.isAxiosError && e instanceof Error && e.message) return { message: e.message };
   if (!err.response) return { message: 'Could not reach the server. Check your connection.' };
   return { message: `Request failed (${err.response.status}).` };
 }

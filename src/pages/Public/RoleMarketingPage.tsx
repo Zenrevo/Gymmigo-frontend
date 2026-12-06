@@ -20,11 +20,11 @@ const META: Record<RolePage['slug'], { title: string; description: string }> = {
   },
   'gym-owners': {
     title: 'Gymmigo for gym owners: memberships, check-ins and billing',
-    description: 'Run memberships, QR check-ins, GST invoices, reminders, a desk POS and staff for one gym or several, from your phone.',
+    description: 'Free gym software: memberships, QR check-ins, GST invoices, reminders, online payments, POS and staff for one gym or several.',
   },
   trainers: {
     title: 'Gymmigo for trainers: packages, bookings and sessions',
-    description: 'Publish packages, take bookings and keep every session in one calendar. Early access for trainers.',
+    description: 'Create a verified trainer profile, publish packages, take bookings paid online or in cash, and run every session. Free to join.',
   },
 };
 
